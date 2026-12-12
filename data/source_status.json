@@ -1,0 +1,101 @@
+{
+  "checked": "2026-12-12T09:31+00:00",
+  "sources": {
+    "Haaretz": {
+      "fetched": 100,
+      "new": 10,
+      "newest": "2026-12-12"
+    },
+    "Jerusalem Post": {
+      "fetched": 25,
+      "new": 19,
+      "newest": "2026-12-12"
+    },
+    "Israel Hayom": {
+      "fetched": 10,
+      "new": 8,
+      "newest": "2026-12-11"
+    },
+    "Israel National News": {
+      "fetched": 10,
+      "new": 9,
+      "newest": "2026-12-11"
+    },
+    "JNS": {
+      "fetched": 30,
+      "new": 19,
+      "newest": "2026-12-11"
+    },
+    "Ynetnews": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2026-12-08"
+    },
+    "Globes": {
+      "fetched": 10,
+      "new": 0,
+      "newest": "2026-12-11"
+    },
+    "New York Times": {
+      "fetched": 55,
+      "new": 12,
+      "newest": "2026-12-12"
+    },
+    "NPR": {
+      "fetched": 10,
+      "new": 3,
+      "newest": "2026-12-12"
+    },
+    "Fox News": {
+      "fetched": 25,
+      "new": 8,
+      "newest": "2026-12-12"
+    },
+    "CBS News": {
+      "fetched": 30,
+      "new": 15,
+      "newest": "2026-12-12"
+    },
+    "ABC News": {
+      "fetched": 25,
+      "new": 7,
+      "newest": "2026-12-12"
+    },
+    "IRNA": {
+      "fetched": 30,
+      "new": 13,
+      "newest": "2026-12-12"
+    },
+    "Mehr News": {
+      "fetched": 30,
+      "new": 12,
+      "newest": "2026-12-12"
+    },
+    "Tehran Times": {
+      "fetched": 30,
+      "new": 17,
+      "newest": "2026-12-11"
+    },
+    "BBC Middle East": {
+      "fetched": 27,
+      "new": 0,
+      "newest": "2026-12-11"
+    },
+    "Al Jazeera": {
+      "fetched": 25,
+      "new": 25,
+      "newest": "2026-12-12",
+      "saturated": true
+    },
+    "The Guardian World": {
+      "fetched": 45,
+      "new": 17,
+      "newest": "2026-12-12"
+    },
+    "UN News": {
+      "fetched": 30,
+      "new": 9,
+      "newest": "2026-12-11"
+    }
+  }
+}

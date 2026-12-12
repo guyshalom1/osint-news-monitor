@@ -1,0 +1,17 @@
+{
+  "checked": "2026-12-12T09:39+00:00",
+  "keywords": [
+    "Iran",
+    "Iranian",
+    "Tehran"
+  ],
+  "days": {
+    "2026-12-09": 82,
+    "2026-12-11": {
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    "2026-12-12": {
+      "skipped": "time budget used up"
+    }
+  }
+}
