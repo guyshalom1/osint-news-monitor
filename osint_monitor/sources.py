@@ -41,6 +41,31 @@ FEEDS: dict[str, tuple[str, str]] = {
     "UN News": ("International", "https://news.un.org/feed/subscribe/en/news/all/rss.xml"),
 }
 
+# The region's own languages, collected and shown separately from the English
+# panel: a panel that gains sources looks like coverage that is growing.
+# name: (language, feed URL). Tested 31 December 2026. Not usable: Radio Farda
+# (robots.txt disallows it), IRNA and ISNA in Persian (no connection).
+REGIONAL_FEEDS: dict[str, tuple[str, str]] = {
+    "Ynet": ("Hebrew", "https://www.ynet.co.il/Integration/StoryRss2.xml"),
+    "Ynet flashes": ("Hebrew", "https://www.ynet.co.il/Integration/StoryRss1854.xml"),
+    "Maariv": ("Hebrew", "https://www.maariv.co.il/Rss/RssChadashot"),
+    "Maariv flashes": ("Hebrew", "https://www.maariv.co.il/Rss/RssFeedsMivzakiChadashot"),
+    "BBC Arabic": ("Arabic", "https://feeds.bbci.co.uk/arabic/rss.xml"),
+    "Al Jazeera Arabic": ("Arabic", "https://www.aljazeera.net/rss"),
+    "France 24 Arabic": ("Arabic", "https://www.france24.com/ar/rss"),
+    "BBC Persian": ("Persian", "https://feeds.bbci.co.uk/persian/rss.xml"),
+}
+LANGUAGE = {name: language for name, (language, _) in REGIONAL_FEEDS.items()}
+# Iran, Iranian(s) and Tehran in each language. Prefixes such as the Hebrew
+# "the" and "in" are attached to the word, so these are matched inside words.
+REGIONAL_KEYWORDS = {
+    "Hebrew": ("\u05d0\u05d9\u05e8\u05d0\u05df", "\u05d0\u05d9\u05e8\u05d0\u05e0",
+               "\u05d8\u05d4\u05e8\u05d0\u05df"),
+    "Arabic": ("\u0625\u064a\u0631\u0627\u0646", "\u0627\u064a\u0631\u0627\u0646",
+               "\u0637\u0647\u0631\u0627\u0646"),
+    "Persian": ("\u0627\u06cc\u0631\u0627\u0646", "\u062a\u0647\u0631\u0627\u0646"),
+}
+
 # GDELT reports an article's website domain, not the outlet's name, so the same
 # outlet shows up twice: "Jerusalem Post" (RSS) and "jpost.com" (GDELT). This
 # maps the domain to the feed name so each outlet is counted once and gets its

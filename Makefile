@@ -1,4 +1,4 @@
-.PHONY: install test lint typecheck check evaluate run clean
+.PHONY: install test lint typecheck check evaluate backtest run clean
 
 PYTHON ?= python
 TOPIC ?= Iran Iranian Tehran
@@ -21,9 +21,12 @@ check: lint typecheck test  ## everything CI runs
 evaluate:  ## score name extraction and the tone word lists on labeled articles
 	$(PYTHON) -m osint_monitor evaluate
 
+backtest:  ## reproduce docs/BACKTEST.md from history/
+	$(PYTHON) -m osint_monitor backtest
+
 run:  ## collect now and write the report and brief to output/
 	$(PYTHON) -m osint_monitor --db data/articles.db collect
-	$(PYTHON) -m osint_monitor --db data/articles.db report --keywords $(TOPIC) --out output
+	$(PYTHON) -m osint_monitor --db data/articles.db report --keywords $(TOPIC) --out output --history history
 
 clean:
 	rm -rf output .pytest_cache .mypy_cache .ruff_cache .coverage dist build *.egg-info

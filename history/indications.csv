@@ -1,0 +1,71 @@
+case_id,indicator,status,public_date,lead_days,what,source_url
+S05,drawdown,not_found,,,"No departure order found. Weaker step only: US embassy staff in Israel barred from travel outside major cities (12 Apr), before Iran's own attack.",https://www.bbc.com/news/world-middle-east-68795021
+S05,airspace,present,2024-04-12,7,Lufthansa extends Tehran suspension to 18 Apr and stops using Iranian airspace.,https://reuters.com/business/aerospace-defense/lufthansa-extends-tehran-flights-suspension-until-april-18-2024-04-12
+S05,forces,present,2024-04-12,7,"US official: extra ships and aircraft sent, two destroyers in the eastern Mediterranean. Defensive, ahead of Iran's attack.",https://caliber.az/en/post/iran-readies-100-cruise-missiles-for-possible-israel-strike-us-says
+S05,deadline,present,2024-04-15,4,IDF chief of staff says publicly that Israel will respond.,https://cnbc.com/2024/04/15/israels-military-chief-says-that-israel-will-respond-to-irans-weekend-missile-attack.html?doc=107401507
+S05,trigger,present,2024-04-14,5,"Iran's direct missile and drone attack on Israel, 13-14 Apr.",https://edition.cnn.com/2024/04/14/middleeast/israel-iran-attack-response-intl
+S05,talks,not_found,,,"No US-Iran talks found scheduled in April; only January talks in Oman, reported in March.",https://nytimes.com/2024/03/15/world/middleeast/iran-us-secret-talks.html
+S05,iaea,present,2024-04-15,4,"Grossi: Iran closed nuclear sites on 14 Apr, inspectors held back, concern about an Israeli strike.",https://english.alarabiya.net/News/middle-east/2024/04/16/iaea-chief-concerned-over-potential-israeli-strikes-on-iranian-nuclear-facilities
+S06,drawdown,not_found,,,"One search, no departure order found for October 2024.",
+S06,airspace,present,2024-10-02,23,"EASA recommends operators avoid Iranian airspace at all levels, citing Israel's announced intention to retaliate.",https://easa.europa.eu/en/newsroom-and-events/news/easa-issues-czib-iranian-airspace
+S06,forces,present,2024-10-13,12,Pentagon announces a THAAD battery and about 100 troops for Israel.,https://cnn.com/2024/10/13/politics/israel-iran-antimissile-system-us-troops
+S06,deadline,present,2024-10-09,16,"Defence Minister Gallant: strike on Iran will be lethal, precise and surprising. No date given.",https://timesofisrael.com/liveblog_entry/gallant-when-israel-strikes-back-iran-wont-understand-what-happened-to-it
+S06,trigger,absent,2024-10-01,24,"Trigger was Iran's missile attack of 1 Oct, 24 days before, so outside the 14-day window. Other attacks in the window were not searched.",https://congress.gov/crs-product/IN12347
+S06,talks,absent,2024-10-14,11,"Iran's foreign minister says the Oman channel is suspended, no grounds for talks.",https://thehindu.com/news/international/iran-says-no-grounds-for-indirect-talks-with-us/article68753812.ece
+S06,iaea,not_found,,,No IAEA or UN step on Iran found before the strike; hits were all from November.,
+S07,drawdown,present,2025-06-11,1,State Department orders non-emergency staff out of Iraq; military dependents may leave the region.,https://reuters.com/world/middle-east/us-embassy-iraq-preparing-ordered-evacuation-due-heightened-security-risks-2025-06-11
+S07,airspace,not_found,,,"No airline or airspace step found. Maritime only: UKMTO tension advisory, 11 Jun.",https://jpost.com/international/article-857347
+S07,forces,not_found,,,No fresh movement found; Nimitz and tanker moves were announced after the strike. B-2s at Diego Garcia were public in April (57 days before).,https://nytimes.com/2025/04/16/us/politics/trump-israel-iran-nuclear.html
+S07,deadline,present,2025-05-28,15,NYT: Netanyahu threatening to strike nuclear sites. On 12 Jun Trump said a strike could very well happen but was not imminent.,https://nytimes.com/2025/05/28/us/politics/trump-iran-nuclear-deal-israel.html
+S07,trigger,not_found,,,Searched: no Iranian attack found between 1 and 12 June 2025.,
+S07,talks,present,2025-06-12,0,Sixth US-Iran round planned for Sunday 15 Jun in Oman. Page was updated after the strike; this is its retained earlier text.,https://cbsnews.com/news/u-s-nuclear-proposal-iran-israel-mulls-military-strikes
+S07,iaea,present,2025-06-12,0,"IAEA board finds Iran in non-compliance, 19 votes to 3.",https://news.un.org/en/story/2025/06/1164291
+S09,drawdown,present,2026-02-23,5,State Department orders non-emergency staff out of Beirut; departure from Israel authorized on 27 Feb.,https://www.pbs.org/newshour/world/state-department-orders-nonessential-u-s-diplomats-to-leave-lebanon-as-tensions-with-iran-rise
+S09,airspace,present,2026-02-26,2,"KLM suspends Tel Aviv flights, citing operational and commercial reasons.",https://nltimes.nl/2026/02/26/klm-suspends-tel-aviv-flights-starting-sunday-citing-operational-commercial-challenges
+S09,forces,present,2026-02-13,15,Second carrier group (Ford) sent to the Middle East.,https://cnn.com/2026/02/13/politics/us-iran-aircraft-carrier
+S09,deadline,present,2026-02-19,9,Trump gives Iran 10-15 days for a deal.,https://www.reuters.com/world/middle-east/russia-warns-escalating-iran-tensions-amid-us-military-build-up-2026-02-19/
+S09,trigger,absent,2026-02-03,25,Nearest incident is outside the 14 days: US jet downed an Iranian drone near a carrier on 3 February.,https://www.dawn.com/news/1970843/us-shoots-down-iranian-drone-approaching-aircraft-carrier-official-says
+S09,talks,present,2026-02-26,2,Geneva round ends; technical talks announced for the following week in Vienna.,https://aljazeera.com/news/2026/2/26/us-iran-talks-conclude-claims-progress-few-details
+S09,iaea,present,2026-02-27,1,IAEA report: cannot verify whether enrichment is suspended.,https://pbs.org/newshour/world/un-nuclear-watchdog-says-its-unable-to-verify-whether-iran-has-suspended-all-uranium-enrichment
+S23,drawdown,absent,2026-08-29,1,The opposite: US diplomats and families begin returning to Gulf embassies.,https://gulfnews.com/world/mena/us-diplomats-families-begin-return-to-middle-east-embassies-1.500656158
+S23,airspace,present,2026-08-28,2,"Standing FAA notices repeated in renewed advisories. Background condition during an easing trend, not a new warning.",https://civl.com/news/story/u-s-department-of-state-renews-level-3-travel-advisories-for-five-gulf-countries-db256fe1
+S23,forces,present,2026-08-20,10,"George Washington arrives to replace Lincoln. One-for-one rotation, not a build-up.",https://theguardian.com/us-news/2026/aug/20/uss-lincoln-washington-sailors-military
+S23,deadline,present,2026-08-25,5,Trump: any vessel laying new mines will be immediately and systematically destroyed. This matches the target struck.,https://axios.com/2026/08/25/hormuz-mines-remove-oil-iran-trump
+S23,trigger,present,2026-08-25,5,Tanker hit by a projectile in Hormuz off Oman. One of many such attacks.,https://france24.com/en/middle-east/20260825-mideast-live-oil-tanker-struck-by-projectile-in-strait-of-hormuz-off-oman
+S23,talks,absent,2026-08-27,3,Grossi: nuclear talks stalled because of the war. Qatar was mediating in Tehran the same day.,https://report.az/en/other-countries/iaea-s-chief-says-no-solid-evidence-that-iran-is-rebuilding-nuclear-facilities
+S23,iaea,not_found,,,Grossi interview on 27 Aug but no formal step found before the strike.,
+N01,drawdown,present,2019-05-15,36,US orders non-emergency staff out of Iraq.,https://www.npr.org/2019/05/15/723686024/state-department-orders-non-emergency-government-employees-to-leave-iraq
+N01,airspace,not_found,,,FAA restriction followed the drone shoot-down; I could not show it was public before the planned strike hour.,https://npr.org/2019/06/21/734683701/trump-reportedly-orders-strike-on-iran-then-calls-off-attack-plan?f=734683701&ft=nprml
+N01,forces,present,2019-06-17,3,"Pentagon announces about 1,000 more troops.",https://cnbc.com/2019/06/17/pentagon-sending-about-1000-more-us-troops-to-the-middle-east.html
+N01,deadline,present,2019-06-20,0,"Trump: Iran made a very big mistake. Same day, no deadline.",https://abcnews.com/Politics/president-trump-ordered-military-strike-iran-reversed-sources/story?id=63853570
+N01,trigger,present,2019-06-20,0,Iran shoots down a US drone; tankers attacked a week earlier.,https://cnn.com/2019/06/20/middleeast/iran-drone-claim-hnk-intl
+N01,talks,not_found,,,No scheduled US-Iran talks found.,
+N01,iaea,not_found,,,No IAEA or UN step found. Iranian step only: 17 Jun notice that it would exceed the uranium limit.,https://pbs.org/newshour/world/iran-says-it-will-exceed-uranium-stockpile-limit-in-10-days
+N07,drawdown,present,2026-01-14,0,UK closes its Tehran embassy; some US personnel leave Al Udeid.,https://cambridgeindependent.co.uk/national/uk-temporarily-closes-embassy-in-tehran-161319
+N07,airspace,present,2026-01-14,0,Iran closes airspace to most flights.,https://abcnews.com/International/iran-protests-2500-killed-activists-trump-us-act/story?id=129194150
+N07,forces,absent,2026-01-14,0,NYT: strike options limited because Ford had left the region. Lincoln's redirection was reported only afterwards.,https://nytimes.com/2026/01/14/us/politics/us-base-qatar-iran.html
+N07,deadline,present,2026-01-13,1,Trump to protesters: help is on its way.,https://israelhayom.com/2026/01/13/trump-cancels-iran-talks-keep-protesting-help-is-on-its-way
+N07,trigger,present,2026-01-13,1,"Mass killing of protesters. Domestic casualties, not an attack on the US or Israel.",https://israelhayom.com/2026/01/13/trump-cancels-iran-talks-keep-protesting-help-is-on-its-way
+N07,talks,absent,2026-01-13,1,Trump cancels all meetings with Iranian officials.,https://israelhayom.com/2026/01/13/trump-cancels-iran-talks-keep-protesting-help-is-on-its-way
+N07,iaea,not_found,,,"Emergency Security Council meeting was held on 15 Jan, after the anticipated date.",https://news.un.org/feed/view/en/story/2026/01/1166769
+N11,drawdown,not_found,,,No new staff departure order found. Citizens told on 1 Aug to be ready to depart; earlier staff restrictions still in force.,https://timesofindia.indiatimes.com/world/us/prepare-to-depart-us-embassies-issue-alert-across-middle-east-amid-iran-tensions/amp_articleshow/132794132.cms
+N11,airspace,present,2026-07-22,10,"US caution: some airlines postponed resumption, others cancelled routes.",https://uk.usembassy.gov/security-alert-july-22-2026-worldwide-caution-for-u-s-citizens
+N11,forces,present,2026-07-24,8,More refuelling aircraft to Israel; B-1 bombers leave UK bases.,https://yahoo.com/news/politics/articles/oil-prices-soar-u-insists-105609799.html
+N11,deadline,present,2026-07-31,1,Trump: the US will hit Iran very hard.,https://abc.net.au/news/2026-08-02/donald-trump-holds-off-on-strikes-against-iran/106987644
+N11,trigger,present,2026-07-28,4,Iranian ballistic missiles fired at US forces in Jordan.,https://npr.org/2026/07/30/nx-s1-5913077/us-iran-updates
+N11,talks,not_found,,,"Trump claimed talks on 3 August, after calling the strikes off; Tehran denied any.",https://www.al-monitor.com/originals/2026/08/trump-says-talks-iran-under-way-tehran-denies-any-planned
+N11,iaea,not_found,,,No formal step in the window found. The Security Council's Iran sanctions debate was 27 Oct.,
+N16,drawdown,not_found,,,No departure order found. Embassy alerts of 22 Dec told citizens to be vigilant.,https://il.usembassy.gov/security-alert-u-s-embassy-jerusalem-december-22-2026
+N16,airspace,not_found,,,Alerts warned of possible closures; no actual restriction found before 22 Dec.,https://il.usembassy.gov/security-alert-u-s-embassy-jerusalem-december-22-2026
+N16,forces,present,2026-12-21,1,"Carrier Bush extended a third time (letter dated 17 Dec). Retention, not reinforcement.",https://www.twz.com/sea/carrier-tracker-december-21-2026-uss-george-h-w-bushs-middle-east-combat-deployment-extended
+N16,deadline,present,2026-12-14,8,Trump: we may go offensive and just finish it all up.,https://rudaw.net/english/categories/world/1080594/trump-threatens-renewed-military-action-against-iran-as-tensions-mount-in-hormuz
+N16,trigger,present,2026-12-14,8,Iranian drone attack on Kuwait's Ali Al Salem base.,https://thehindu.com/news/international/irans-irgc-says-it-targeted-us-drone-communication-centre-in-kuwait/article71812954.ece
+N16,talks,absent,2026-12-15,7,No truce and no talks; Qatar said on 18 Dec that mediation continued.,https://movingpolygons.com/blog/iran-war-2026-map
+N16,iaea,absent,,,Only a routine 90-day sanctions briefing.,https://securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/2026_12_forecast.pdf
+NOW,drawdown,in_place,2026-10-23,,"Saudi Arabia: non-emergency US staff ordered out on 23 October, still in the advisory. No newer order found.",https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.sau.html
+NOW,airspace,not_found,,,"Only Etihad suspensions tied to the Houthi campaign, not to a strike on Iran.",
+NOW,forces,in_place,2026-12-31,,"Two carriers, about 250 land-based fighters, 195 tankers (down from 205 on 16 Dec); two more ships en route. No strategic bombers seen moving.",https://meforum.org/mef-reports/flash-brief-u-s-force-posture-in-the-middle-east-december-31-2026
+NOW,deadline,present,2026-12-24,7,Trump: if Iran does not behave it will not be around very long. No dated deadline.,https://aljazeera.com/news/2026/12/25/as-trump-again-threatens-iran-what-are-the-wars-prospects-in-2027
+NOW,trigger,present,2026-12-22,9,"IRGC claims missiles at a US Patriot site in Kuwait, 21-22 Dec.",https://aljazeera.com/amp/news/2026/12/22/irans-irgc-says-it-hits-us-patriot-missile-site-at-kuwait-military
+NOW,talks,absent,2026-12-28,3,Iran rejects direct talks until sanctions and blockade end. Qatar and Oman still consulting.,https://jpost.com/middle-east/iran-news/article-919585
+NOW,iaea,absent,,,Only a routine 90-day sanctions briefing.,https://securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/2026_12_forecast.pdf

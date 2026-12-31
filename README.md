@@ -5,10 +5,36 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A Python tool that tracks how a topic is covered across open news sources and writes a daily analytic brief about it: bottom line first, key judgments with confidence levels, what changed in the last 24 hours, and the caveats about the sources. It collects from 19 public RSS feeds in four country groups, backfills history from GDELT, and runs unattended every 6 hours on GitHub Actions.
+**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. A third, narrower sign looked good on Iran and then failed elsewhere, catching 1 of 9 openings. My conclusion: following open media is not enough to know that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
 
-Built as a personal project to automate a task I do manually as a delegate intern at Israel's Permanent Mission to the UN: following how an issue develops across sources before a meeting.
+This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
+I am Guy Shalom, a Government, Diplomacy and Strategy student. I built this independently, for my own open-source research.
+
+## The answer in one chart
+
+![Reports of evacuations and force movements before two wars and now](docs/run_up.png)
+
+*30 December 2026. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/run_up.png), rebuilt daily.*
+
+Reports of evacuations and force movements did rise before both wars. They also rose in 58 other episodes that led to none, so they tell an analyst **when to look, not what will happen**.
+
+| | June 2025 war | 2026 war | Five crises without a strike |
+|---|---|---|---|
+| Reports of preparation | Jumped, 1 day ahead | Elevated on and off for weeks | High in 3 of 5 |
+| General coverage score: volume, tone, talks | Near normal | Near normal: very high volume, cancelled out by record coverage of talks | High in 3 of 5 |
+
+1. **The score chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms. Its AUC, the chance of ranking a pre-strike day above an ordinary one, was 0.46; a coin flip is 0.50.
+2. **Preparation reports failed the same test** (AUC 0.52).
+3. **Learning from the false alarms helped, but not enough.** A sign built by elimination, official staff leaving the region, cut 58 false alarms to 7 and still caught both wars. Applied unchanged to openings in Ukraine, Lebanon, Venezuela, Cuba, Pakistan, Yemen and Karabakh, it caught 1 of 9.
+4. **Scheduled talks are no reassurance.** The three months with the most coverage of talks since 2018 came just before the two wars.
+5. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
+
+**What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
+
+**What is worth watching at the source:** departure orders were public before both wars, so every run reads the US travel advisories, UK travel advice for 11 countries and IAEA news directly.
+
+More: [results, corrections and limits](docs/BACKTEST.md), [the rules, fixed before scoring](docs/PROTOCOL.md). From January 2027 every live reading is added to the `readings` branch, which is never rewritten. That is the only test without hindsight.
 
 ## The brief
 
@@ -16,7 +42,7 @@ Every run writes a self-contained HTML brief, a PDF of it, and a Markdown report
 
 <p align="center"><img src="docs/brief.png" width="760" alt="The daily brief: bottom line, key judgments with confidence levels, what changed, coverage chart"></p>
 
-The screenshot is the brief of 11 November 2026. The charts below are live.
+The screenshot is the brief of 31 December 2026. The charts below are live.
 
 ![Coverage per day](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/coverage.png)
 
@@ -29,6 +55,7 @@ flowchart LR
     subgraph Sources
         RSS["19 RSS feeds<br/>Israel, US, Iran, international"]
         GDELT["GDELT DOC API<br/>past days, headlines only"]
+        FILES["GDELT daily event files<br/>2018 to yesterday"]
     end
     subgraph Collect
         HTTP["http.py<br/>User-Agent, robots.txt,<br/>timeouts, retries"]
@@ -45,6 +72,16 @@ flowchart LR
         REP["report.py<br/>Markdown + charts"]
         BRF["brief.py<br/>HTML + PDF"]
     end
+    subgraph Watch["Strike watch"]
+        EV["gdelt_events.py<br/>daily counts"]
+        WARN["warning.py<br/>reading against peacetime"]
+        BT["backtest.py<br/>frozen ledger, false alarms"]
+        SW["strike_watch.py<br/>two wars and now"]
+    end
+    FILES --> EV --> WARN --> SW
+    WARN --> BT --> SW
+    SW --> REP
+    SW --> LOG["readings branch<br/>append-only log"]
     RSS --> HTTP --> COL
     GDELT --> COL
     COL --> DB --> DED --> ANA --> ASM
@@ -59,6 +96,7 @@ flowchart LR
    - US: New York Times, NPR, Fox News, CBS News, ABC News
    - Iran (state-affiliated, so they show the official line): IRNA, Mehr News, Tehran Times
    - International: BBC, Al Jazeera, The Guardian, UN News
+   - In the region's languages, shown beside the English panel and never mixed into its trends: Ynet and Maariv (Hebrew), BBC, Al Jazeera and France 24 (Arabic), BBC (Persian)
    - Requests identify the project in the User-Agent, obey robots.txt, time out after 20 seconds and retry transient failures with exponential backoff.
    - Every run records source health in `source_status.json`: feeds that failed, feeds that stopped updating, and feeds that turned over completely between runs (so items were probably missed).
 2. **Backfill** past days for a topic from [GDELT](https://www.gdeltproject.org/), which indexes thousands of outlets and can be queried by day. Backfilled articles are marked as such in the database.
@@ -72,7 +110,8 @@ flowchart LR
 5. **Assess**: three judgments on the last 24 hours against the 24 hours before (volume, tone, framing between countries), each with a confidence level and the numbers behind it, then what changed: new stories and names mentioned more or less. Rule-based, with no language model.
 6. **Publish** the brief (HTML and PDF), the Markdown report and the charts to the `data` branch.
 
-## Method: how a judgment is made
+<details>
+<summary><b>Method: how a judgment is made</b></summary>
 
 Three rules, each added after the first version of this tool got something wrong on real data (see [docs/AUDIT.md](docs/AUDIT.md)).
 
@@ -88,7 +127,7 @@ Three rules, each added after the first version of this tool got something wrong
 
 ### Measured accuracy
 
-The two heuristics that read text are scored on 50 articles drawn at random from the live database and labeled by hand (`tests/fixtures/labeled_sample.json`). `make evaluate` reproduces the table, and the tests fail if a change pushes a score below its floor.
+The two heuristics that read text are scored on 50 articles drawn at random from the live database and labeled one by one, with AI assistance (`tests/fixtures/labeled_sample.json`). `make evaluate` reproduces the table, and the tests fail if a change pushes a score below its floor.
 
 | | Precision | Recall | F1 |
 |---|---|---|---|
@@ -99,6 +138,8 @@ The two heuristics that read text are scored on 50 articles drawn at random from
 
 The regex's weakness is precision: in a title-case headline every word looks like a name ("Refrigeration Systems"), and it cannot read "U.S.". The escalation list misses hostile acts described without its vocabulary (a cyberattack, "give them the hammer"). It is used only to compare one day with the next, where a consistent miss affects both sides equally. One annotator and 50 articles, so the scores are indicative.
 
+</details>
+
 ## Usage
 
 ```bash
@@ -106,6 +147,7 @@ make install     # package, dev tools, spaCy model, PDF support
 make check       # lint, type check, tests (no network needed)
 make run         # collect now, write output/brief.html and output/report.md
 make evaluate    # score name extraction and the tone lists on the labeled sample
+make backtest    # reproduce docs/BACKTEST.md from history/
 ```
 
 Or step by step:
@@ -120,12 +162,13 @@ osint-monitor --db data/articles.db collect
 osint-monitor --db data/articles.db backfill --keywords Iran Iranian Tehran --days 7
 
 # write the brief, the report and the charts
-osint-monitor --db data/articles.db report --keywords Iran Iranian Tehran --days 7 --out output --pdf
+osint-monitor --db data/articles.db report --keywords Iran Iranian Tehran --days 7 --out output --pdf --history history
 ```
 
 Both extras are optional. Without `nlp` the names come from the regex fallback, and without `pdf` the brief is HTML only (it prints cleanly from a browser). Any topic works: `--keywords Hezbollah Lebanon`.
 
-## Design decisions
+<details>
+<summary><b>Design decisions</b></summary>
 
 - **Rule-based, not a language model.** The assessment is built from counts and short word lists, so the same data always gives the same text and every sentence can be traced to a number. That makes it auditable, which matters more than fluency for an analytic product.
 - **Confidence is stated, not implied, and it can go down.** Each judgment carries High, Medium or Low. Sample size sets the ceiling, and the robustness and noise checks lower it. One outlet repeating itself does not raise confidence.
@@ -143,10 +186,13 @@ Both extras are optional. Without `nlp` the names come from the regex fallback, 
 - **Data is state, not source.** The database and reports live on the `data` branch, which holds exactly one commit that each run replaces. A binary file cannot be diffed, so its history is only weight, and `main` stays a history of human changes. The last 14 days of snapshots are kept as workflow artifacts for rollback, the database is integrity-checked before it is published, and articles older than 180 days are pruned so the file stays far below GitHub's 100 MB limit.
 - **Failures are visible.** Each run records source health, a failed scheduled run opens a GitHub issue, and CI runs lint, type checks and tests on two Python versions, plus once without the optional dependencies.
 
-## Limitations
+</details>
+
+<details>
+<summary><b>Limitations</b></summary>
 
 - The assessment describes what media report, not what happens on the ground. Coverage volume is not importance: one outlet publishing many short updates can inflate a day's count.
-- English only. Hebrew, Persian and Arabic coverage, where much of the domestic debate happens, is not seen.
+- Tone, names and trends are English only. Hebrew, Arabic and Persian headlines are counted and shown, not analyzed.
 - Tone uses short word lists. They miss sarcasm, implication and context, and they count hypotheticals ("ready to strike if needed") as escalation language. Recall on the labeled sample is 0.60.
 - The noise tests assume independent articles. News comes in bursts around events, so real variation is larger than the tests assume and the margins are a lower bound.
 - Outlets are not independent. Two sites rewriting the same wire story count as two outlets, both for stories and for confidence.
@@ -158,7 +204,10 @@ Both extras are optional. Without `nlp` the names come from the regex fallback, 
 - Reprint removal and story grouping compare headline words only (Jaccard similarity), so paraphrased headlines that share few words are treated as different stories. Grouping is deliberately conservative: one event can show up as two or three stories rather than risk merging unrelated ones.
 - The small spaCy model was trained on general news and web text. It misses some names in headlines, and the labeled sample is 50 articles from one topic and one week.
 
-## Project structure
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
 osint_monitor/
@@ -170,21 +219,36 @@ osint_monitor/
   entities.py    names and places: spaCy NER with a regex fallback
   analyzer.py    keyword filter, fixed panel, daily counts, spikes, country comparison
   assessment.py  key judgments, noise tests, confidence, what changed in 24 hours
+  gdelt_events.py    daily Iran counts from the GDELT event files, 2018 to now
+  warning.py         the strike-watch reading: today against a peacetime baseline
+  backtest.py        scoring against past strikes, with false alarms and exact intervals
+  backtest_report.py writes docs/BACKTEST.md
+  theaters.py        the narrow sign, tested on wars outside Iran
+  strike_watch.py    two wars and now: wording, record, append-only log
+  watch_charts.py    its charts
+  official.py        US and UK travel notices and IAEA news, read at the source
+  regional.py        Hebrew, Arabic and Persian coverage, shown apart
   report.py      Markdown report and charts
   brief.py       HTML and PDF brief (templates/brief.html)
   evaluate.py    scores the heuristics against hand-labeled articles
   models.py      typed shapes of the data passed between modules
   cli.py         command-line interface (osint-monitor)
-tests/           135 tests, no network: faked HTTP, a sample feed, a labeled sample
-docs/            audit of the first version, screenshot
+history/         daily series 2018 to 2026, sourced event ledger, indications matrix
+tests/           188 tests, no network: faked HTTP, a sample feed, a labeled sample
+docs/            assessment, protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI
 ```
 
-The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELOG.md](CHANGELOG.md) for what changed in 1.0 and why.
+The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELOG.md](CHANGELOG.md) for what changed and why.
+
+</details>
+
+## How it was built
+
+Design, code and source research were done with AI assistance (Claude), including AI-simulated reviewers. One, in the role of a veteran warning analyst, attacked the design before the results and the claims after them. It changed the baseline, the scored period and the headline claim, and it caught a departure order the tool had missed. The commit history shows the order.
 
 ## Possible next steps
 
-- Hebrew and Arabic sources
 - A larger labeled sample with a second annotator, and a held-out set
 - Story grouping on sentence embeddings instead of headline words
 - Alerts on spikes (failed runs already open a GitHub issue)

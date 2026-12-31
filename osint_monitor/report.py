@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import textwrap
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -375,8 +376,12 @@ def update_readme(readme_path: str | Path, assessment: Assessment, generated: st
 def make_report(result: AnalysisResult, out_dir: str | Path,
                 comparison: Comparison | None = None,
                 assessment: Assessment | None = None,
-                now: datetime | None = None) -> Path:
-    """Write report.md and coverage.png into out_dir. Returns the report path."""
+                now: datetime | None = None,
+                extra: Sequence[str] = ()) -> Path:
+    """Write report.md and coverage.png into out_dir. Returns the report path.
+
+    `extra` holds Markdown lines placed first, above the assessment.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     keywords = ", ".join(result["keywords"])
@@ -392,6 +397,7 @@ def make_report(result: AnalysisResult, out_dir: str | Path,
         "",
     ]
 
+    lines += extra
     if result["total"] == 0:
         lines.append("No matching articles in this period.")
         path = out_dir / "report.md"
