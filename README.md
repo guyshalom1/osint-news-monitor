@@ -5,7 +5,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. A third, narrower sign looked good on Iran and then failed on 9 openings elsewhere. My conclusion: following open media is not enough to know that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
+**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. A third, narrower sign looked good on Iran and then failed elsewhere, catching 1 of 9 openings. My conclusion: following open media is not enough to know that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
 
 This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
