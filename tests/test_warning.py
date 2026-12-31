@@ -138,13 +138,13 @@ def test_war_days_do_not_raise_the_bar_afterwards():
     war = set(range(100, 160))       # two thirds of the last 90 days
     series = noisy(260, bumps=war | {190, 191, 192})
     wars = campaigns([strike(100, days=59)])
-    assert readings(series, wars)[day(192)].index > 3
+    assert readings(series, wars)[day(192)].index > 2.5
     assert readings(series, [])[day(192)].index < 1    # the war hides the build-up
 
 
 def test_tense_days_read_high_and_quiet_days_near_zero():
     r = readings(noisy(200, bumps={180, 181, 182}), [])
-    assert r[day(182)].index > 3 > 1.5 > abs(r[day(170)].index)
+    assert r[day(182)].index > 2.5 > 1.5 > abs(r[day(170)].index)
 
 
 def test_reading_is_stamped_when_the_file_is_published():
@@ -176,9 +176,9 @@ def test_strikes_less_than_two_weeks_apart_are_one_campaign():
 
 def test_ledger_round_trip(tmp_path):
     path = tmp_path / "events.csv"
-    path.write_text("id,type,label,start_utc,end_utc,is_onset,warning_context,source1_url,"
-                    "source2_url\na,strike,A,2024-04-19T00:30:00Z,,yes,ctx,http://1,http://2\n"
-                    "b,near_miss,B,2024-10-02,2024-10-20,na,,http://1,\n")
+    path.write_text("id,type,label,start_utc,end_utc,is_onset,scored,scale,warning_context,source1_url,"
+                    "source2_url\na,strike,A,2024-04-19T00:30:00Z,,yes,yes,limited,ctx,http://1,http://2\n"
+                    "b,near_miss,B,2024-10-02,2024-10-20,na,no,,,http://1,\n")
     events = load_ledger(path)
     assert [e.id for e in onsets(events)] == ["a"]
     assert events[0].start.hour == 0 and events[0].start.tzinfo and len(events[0].sources) == 2

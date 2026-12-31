@@ -1,6 +1,6 @@
 """The strike-warning reading: where Iran coverage stands against its own past.
 
-The method is fixed in docs/PROTOCOL.md. In short: four daily measures from
+The method is fixed in docs/PROTOCOL.md. In short: three daily measures from
 the GDELT event files, each compared with its last 90 peacetime days, averaged
 with equal weights. Nothing is fitted to past strikes, because there are too
 few of them to fit anything to.
@@ -19,7 +19,9 @@ from statistics import mean, median
 
 from .gdelt_events import DayCounts
 
-COMPONENTS = ("attention", "coercion", "talks", "tone")
+# "coercion" was meant to be a fourth. Only 14 of 100 hand-checked articles were
+# about pressure on Iran, so the protocol dropped it before anything was scored.
+COMPONENTS = ("attention", "talks", "tone")
 
 SMOOTH_DAYS, SMOOTH_MIN = 3, 2       # a reading is a 3-day mean of at least 2 valid days
 BASELINE_DAYS, BASELINE_MIN = 90, 60
@@ -40,6 +42,8 @@ class LedgerEvent:
     start: datetime
     end: datetime
     onset: bool
+    scored: str = "no"      # yes, sensitivity or no: the frozen role in the backtest
+    scale: str = ""
     context: str = ""
     sources: tuple[str, ...] = field(default=())
 
@@ -55,7 +59,7 @@ def load_ledger(path: str | Path) -> list[LedgerEvent]:
         return [LedgerEvent(
             id=r["id"], type=r["type"], label=r["label"], start=parse_time(r["start_utc"]),
             end=parse_time(r["end_utc"] or r["start_utc"]), onset=r["is_onset"] == "yes",
-            context=r["warning_context"],
+            scored=r["scored"], scale=r["scale"], context=r["warning_context"],
             sources=tuple(r[k] for k in ("source1_url", "source2_url") if r[k]),
         ) for r in csv.DictReader(f)]
 
@@ -109,7 +113,6 @@ def measures(row: DayCounts) -> dict[str, float]:
     """The four components for one day, each signed so that higher is more tense."""
     return {
         "attention": 100 * row.iran_events / row.events_all,
-        "coercion": 100 * row.coercion / row.iran,
         "talks": -100 * row.talks / row.iran,
         "tone": -row.tone,
     }

@@ -9,7 +9,7 @@ from math import comb
 
 import numpy as np
 
-from .warning import LedgerEvent, Reading
+from .warning import LedgerEvent, Reading, campaigns
 
 HORIZON = timedelta(days=7)
 ALARM_BUDGET = 0.10
@@ -115,3 +115,36 @@ def peak_before(readings: Mapping[date, Reading], event: LedgerEvent) -> Reading
     """The highest reading known in the week before an event began."""
     known = [r for r in readings.values() if r.stamp < event.start <= r.stamp + HORIZON]
     return max(known, key=lambda r: r.index, default=None)
+
+
+# --- the frozen run ------------------------------------------------------------------
+
+LAST_SCORED = date(2026, 8, 29)     # later days cannot be labeled quiet: see the protocol
+DISPUTED = (date(2022, 2, 1), date(2022, 2, 14))     # S02, known only from later reports
+ROUND_OPENERS = ("S07", "S09")
+
+
+def scored_days(readings: Mapping[date, Reading], ledger: Sequence[LedgerEvent],
+                strikes: Sequence[LedgerEvent]) -> list[date]:
+    """The days of the main run: an onset was possible and the outcome is known."""
+    unclear = [e for e in ledger if e.scored == "sensitivity" and e not in strikes]
+
+    def clean(day: date) -> bool:
+        first, last = day + timedelta(days=1), day + timedelta(days=1) + HORIZON
+        return not (first <= DISPUTED[1] and last >= DISPUTED[0]
+                    or followed(readings[day], unclear))
+    return [d for d in at_risk(readings, campaigns(ledger)) if d <= LAST_SCORED and clean(d)]
+
+
+def arrays(readings: Mapping[date, Reading], days: Sequence[date],
+           strikes: Sequence[LedgerEvent],
+           part: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+    scores = [readings[d].parts[part] if part else readings[d].index for d in days]
+    return np.array(scores), np.array([followed(readings[d], strikes) for d in days])
+
+
+def last_known(readings: Mapping[date, Reading], event: LedgerEvent) -> Reading | None:
+    """The newest reading that existed when the event began."""
+    known = [r for r in readings.values() if r.stamp < event.start]
+    newest = max(known, key=lambda r: r.day, default=None)
+    return newest if newest and event.start - newest.stamp <= HORIZON else None
