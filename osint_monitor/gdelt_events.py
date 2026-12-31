@@ -121,8 +121,10 @@ def read_file(day: str, body: bytes) -> DayCounts:
 def load_series(path: str | Path) -> dict[str, DayCounts]:
     """The stored daily series, keyed by ISO day."""
     with Path(path).open(encoding="utf-8", newline="") as f:
-        return {r["day"]: DayCounts(r["day"], *(int(r[k]) for k in FIELDS[1:-1]),
-                                    float(r["tone"])) for r in csv.DictReader(f)}
+        return {r["day"]: DayCounts(
+            r["day"], int(r["events_all"]), int(r["iran_events"]), int(r["iran"]),
+            int(r["coercion"]), int(r["force"]), int(r["iran_coercion"]), int(r["talks"]),
+            float(r["tone"])) for r in csv.DictReader(f)}
 
 
 def save_series(path: str | Path, series: dict[str, DayCounts]) -> None:

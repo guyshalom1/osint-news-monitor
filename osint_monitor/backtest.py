@@ -1,0 +1,117 @@
+"""Score the reading against past strikes and near misses (docs/PROTOCOL.md)."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date, timedelta
+from math import comb
+
+import numpy as np
+
+from .warning import LedgerEvent, Reading
+
+HORIZON = timedelta(days=7)
+ALARM_BUDGET = 0.10
+EPISODE_GAP = timedelta(days=7)     # alarm days this close belong to one episode
+
+
+def at_risk(readings: Mapping[date, Reading], wars: Sequence[tuple[date, date]]) -> list[date]:
+    """Days on which an onset could follow: outside campaigns and the week after one."""
+    return [d for d in sorted(readings)
+            if not any(start <= readings[d].stamp.date() <= end + HORIZON for start, end in wars)]
+
+
+def followed(reading: Reading, events: Sequence[LedgerEvent]) -> bool:
+    """True if one of the events began within the horizon after the reading was known."""
+    return any(reading.stamp < e.start <= reading.stamp + HORIZON for e in events)
+
+
+def auc(scores: np.ndarray, labels: np.ndarray) -> float:
+    """Chance that a random pre-strike day scores above a random other day."""
+    order = np.argsort(scores, kind="stable")
+    ranks = np.empty(len(scores))
+    ranks[order] = np.arange(1, len(scores) + 1)
+    for value in np.unique(scores[labels]):      # average the ranks of ties
+        tied = scores == value
+        ranks[tied] = ranks[tied].mean()
+    n = int(labels.sum())
+    return float((ranks[labels].sum() - n * (n + 1) / 2) / (n * (len(scores) - n)))
+
+
+@dataclass(frozen=True)
+class ShiftTest:
+    auc: float
+    p: float
+    needed: float     # the AUC that 95% of random placements stay under
+
+
+def shift_test(scores: np.ndarray, labels: np.ndarray) -> ShiftTest:
+    """AUC with a p-value from every circular shift of the onset labels.
+
+    Coverage is autocorrelated, so neighboring days are not independent
+    evidence. Shifting the labels as a block keeps that structure.
+    """
+    n = int(labels.sum())
+    order = np.argsort(np.argsort(scores, kind="stable"), kind="stable") + 1.0
+    observed = auc(scores, labels)
+    null = np.array([(order[np.roll(labels, k)].sum() - n * (n + 1) / 2)
+                     / (n * (len(scores) - n)) for k in range(1, len(scores))])
+    p = (1 + int((null >= observed - 1e-12).sum())) / (1 + len(null))
+    return ShiftTest(observed, p, float(np.quantile(null, 0.95)))
+
+
+def exact_interval(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Clopper-Pearson interval for k of n."""
+    if n == 0:
+        return 0.0, 1.0
+
+    def tail(p: float, ks: range) -> float:
+        return sum(comb(n, i) * p**i * (1 - p)**(n - i) for i in ks)
+
+    def solve(ks: range, rising: bool) -> float:
+        lo, hi = 0.0, 1.0
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            if (tail(mid, ks) < (1 - level) / 2) == rising:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+    low = 0.0 if k == 0 else solve(range(k, n + 1), True)
+    high = 1.0 if k == n else solve(range(k + 1), False)
+    return low, high
+
+
+@dataclass(frozen=True)
+class Alarms:
+    threshold: float
+    caught: list[str]
+    missed: list[str]
+    episodes: list[tuple[date, date, bool]]   # first day, last day, followed by an onset
+
+    @property
+    def hits(self) -> int:
+        return sum(hit for _, _, hit in self.episodes)
+
+
+def alarms(readings: Mapping[date, Reading], days: Sequence[date],
+           strikes: Sequence[LedgerEvent], budget: float = ALARM_BUDGET) -> Alarms:
+    """What an analyst would have lived through with an alarm on the top `budget` of days."""
+    threshold = float(np.quantile([readings[d].index for d in days], 1 - budget))
+    hot = [d for d in days if readings[d].index >= threshold]
+    spans: list[list[date]] = []
+    for d in hot:
+        if spans and d - spans[-1][-1] <= EPISODE_GAP:
+            spans[-1].append(d)
+        else:
+            spans.append([d])
+    episodes = [(s[0], s[-1], any(followed(readings[d], strikes) for d in s)) for s in spans]
+    caught = [e.id for e in strikes if any(followed(readings[d], [e]) for d in hot)]
+    return Alarms(threshold, caught, [e.id for e in strikes if e.id not in caught], episodes)
+
+
+def peak_before(readings: Mapping[date, Reading], event: LedgerEvent) -> Reading | None:
+    """The highest reading known in the week before an event began."""
+    known = [r for r in readings.values() if r.stamp < event.start <= r.stamp + HORIZON]
+    return max(known, key=lambda r: r.index, default=None)
