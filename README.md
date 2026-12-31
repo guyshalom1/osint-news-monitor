@@ -9,7 +9,7 @@
 
 This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
-Built by a delegate intern at Israel's Permanent Mission to the UN, to automate a task done by hand: following how an issue develops across sources before a meeting.
+I am Guy Shalom, a Government, Diplomacy and Strategy student. I built this independently, for my own open-source research.
 
 ## The answer in one chart
 

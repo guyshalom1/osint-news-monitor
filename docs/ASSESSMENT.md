@@ -38,4 +38,4 @@ Little, and that is a finding. Reports of preparation are at the 9th percentile 
 
 ## Main gap and perspective
 
-No source here can see an order that has been given and not announced. In June 2025 the public warning was one day. Sources are mostly American and Israeli, Iranian intentions are read through Iranian statements, and the author interns at Israel's mission to the UN. Nothing here comes from that work.
+No source here can see an order that has been given and not announced. In June 2025 the public warning was one day. Sources are mostly American and Israeli, and Iranian intentions are read through Iranian statements. This is an independent student research project.
