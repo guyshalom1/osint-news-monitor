@@ -27,7 +27,7 @@ Explanations 1 and 2 fit the evidence almost equally well. Force posture and thr
 | Israel closes its airspace or tightens civil-defense instructions | 1, possibly hours ahead |
 | Strategic bombers or a new wave of tankers moving to the region | 1 |
 | A dated ultimatum | 1 or 2. Public 9 days before the 2026 war, and also in crises that were called off |
-| A scheduled round of talks | **None.** Talks were on the calendar before both wars |
+| A scheduled round of talks | **Unclear.** Talks can delay or prevent a war, and they were on the calendar before both |
 | A carrier leaves without replacement, or the blockade is eased | 3, or a way out |
 
 Dates to watch: 3 January, new Congress. 12 January, Hegseth before the Senate Armed Services Committee.

@@ -27,7 +27,7 @@ Reports of evacuations and force movements did rise before both wars. They also 
 1. **The score chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms. Its AUC, the chance of ranking a pre-strike day above an ordinary one, was 0.46; a coin flip is 0.50.
 2. **Preparation reports failed the same test** (AUC 0.52).
 3. **Learning from the false alarms helped, but not enough.** A sign built by elimination, official staff leaving the region, cut 58 false alarms to 7 and still caught both wars. Applied unchanged to openings in Ukraine, Lebanon, Venezuela, Cuba, Pakistan, Yemen and Karabakh, it caught 1 of 9.
-4. **Scheduled talks are no reassurance.** The three months with the most coverage of talks since 2018 came just before the two wars.
+4. **Coverage of talks peaked before both wars.** That does not mean talks are a bad sign: a peak may be the attempt to prevent the war. Of 6 such peaks since 2018, 2 were followed by the opening of a war within 60 days.
 5. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
 
 **What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
@@ -253,9 +253,10 @@ Each came out of a result here and can be tested in the same way: rules first, t
 
 1. **Do diplomatic departures measure fear of retaliation, not intent to attack?** They came before the wars with Iran and in Ukraine, where Western missions expected to be in danger, and not before US surprise strikes on Venezuela and Cuba. *Test:* classify a new list of openings by whether Western missions were exposed, before looking at coverage.
 2. **Is the pattern departures together with active talks?** Coverage of talks was unusually high before both wars with Iran, and lower in the false alarms checked. *Test:* fix the combined rule now and score it only on future events and other theaters.
-3. **Does news add anything to prediction markets?** *Test:* compare the date each first moved, on archived market prices, and whether coverage still adds information once the price is known.
-4. **Do local-language media move first?** *Test:* after a year of Hebrew, Arabic and Persian collection, compare the timing of the same story across languages.
-5. **What do called-off strikes have in common?** The ledger holds 17 near misses. *Test:* compare who called each one off, after what, and what was public that day.
+3. **Do talks prevent wars, or only come before them?** Talks are most intense when war is most likely, so a peak before a war may be prevention that failed, like finding many fire engines near large fires. *Test:* match crises by severity, using force movements and threats, then compare those with and without talks: how many opened into war, and how long it took. Coverage of talks must be separated from talks that took place.
+4. **Does news add anything to prediction markets?** *Test:* compare the date each first moved, on archived market prices, and whether coverage still adds information once the price is known.
+5. **Do local-language media move first?** *Test:* after a year of Hebrew, Arabic and Persian collection, compare the timing of the same story across languages.
+6. **What do called-off strikes have in common?** The ledger holds 17 near misses. *Test:* compare who called each one off, after what, and what was public that day.
 
 Smaller improvements: a second person labeling the samples, and story grouping by meaning instead of shared headline words.
 
