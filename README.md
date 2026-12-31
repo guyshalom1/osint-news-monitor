@@ -31,6 +31,8 @@ What the backtest found:
 
 What a tool cannot do, an analyst has to: **[Is a third war with Iran being prepared?](docs/ASSESSMENT.md)** is a one-page assessment with competing explanations and the signposts that would change it.
 
+Because departure orders were public before both wars, each run also reads the notices at the source: US travel advisories, UK travel advice for 11 countries and IAEA news.
+
 Results, corrections and limits: [docs/BACKTEST.md](docs/BACKTEST.md). Rules, fixed before scoring: [docs/PROTOCOL.md](docs/PROTOCOL.md). From January 2027 every live reading is appended to the `readings` branch, which is never rewritten. That is the only test that is not hindsight.
 
 ## The brief
@@ -93,6 +95,7 @@ flowchart LR
    - US: New York Times, NPR, Fox News, CBS News, ABC News
    - Iran (state-affiliated, so they show the official line): IRNA, Mehr News, Tehran Times
    - International: BBC, Al Jazeera, The Guardian, UN News
+   - In the region's languages, shown beside the English panel and never mixed into its trends: Ynet and Maariv (Hebrew), BBC, Al Jazeera and France 24 (Arabic), BBC (Persian)
    - Requests identify the project in the User-Agent, obey robots.txt, time out after 20 seconds and retry transient failures with exponential backoff.
    - Every run records source health in `source_status.json`: feeds that failed, feeds that stopped updating, and feeds that turned over completely between runs (so items were probably missed).
 2. **Backfill** past days for a topic from [GDELT](https://www.gdeltproject.org/), which indexes thousands of outlets and can be queried by day. Backfilled articles are marked as such in the database.
@@ -181,7 +184,7 @@ Both extras are optional. Without `nlp` the names come from the regex fallback, 
 ## Limitations
 
 - The assessment describes what media report, not what happens on the ground. Coverage volume is not importance: one outlet publishing many short updates can inflate a day's count.
-- English only. Hebrew, Persian and Arabic coverage, where much of the domestic debate happens, is not seen.
+- Tone, names and trends are English only. Hebrew, Arabic and Persian headlines are counted and shown, not analyzed.
 - Tone uses short word lists. They miss sarcasm, implication and context, and they count hypotheticals ("ready to strike if needed") as escalation language. Recall on the labeled sample is 0.60.
 - The noise tests assume independent articles. News comes in bursts around events, so real variation is larger than the tests assume and the margins are a lower bound.
 - Outlets are not independent. Two sites rewriting the same wire story count as two outlets, both for stories and for confidence.
@@ -211,22 +214,27 @@ osint_monitor/
   backtest_report.py writes docs/BACKTEST.md
   strike_watch.py    two wars and now: wording, record, append-only log
   watch_charts.py    its charts
+  official.py        US and UK travel notices and IAEA news, read at the source
+  regional.py        Hebrew, Arabic and Persian coverage, shown apart
   report.py      Markdown report and charts
   brief.py       HTML and PDF brief (templates/brief.html)
   evaluate.py    scores the heuristics against hand-labeled articles
   models.py      typed shapes of the data passed between modules
   cli.py         command-line interface (osint-monitor)
 history/         daily series 2018 to 2026, sourced event ledger, indications matrix
-tests/           170 tests, no network: faked HTTP, a sample feed, a labeled sample
+tests/           178 tests, no network: faked HTTP, a sample feed, a labeled sample
 docs/            assessment, protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI
 ```
 
 The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELOG.md](CHANGELOG.md) for what changed and why.
 
+## How it was built
+
+Design, code and source research were done with AI assistance (Claude), including two adversarial roles: a veteran analyst who reviewed the design before the results and the claims after them, and a recruiter who read the finished project cold. Their objections changed the baseline, the scored period, the headline claim and several matrix cells. The commit history shows the order.
+
 ## Possible next steps
 
-- Hebrew and Arabic sources
 - A larger labeled sample with a second annotator, and a held-out set
 - Story grouping on sentence embeddings instead of headline words
 - Alerts on spikes (failed runs already open a GitHub issue)

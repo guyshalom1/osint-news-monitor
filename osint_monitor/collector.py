@@ -75,7 +75,8 @@ def connect(db_path: str | Path) -> sqlite3.Connection:
 
 # Zero-width characters some sites put inside words. They are invisible but
 # make "Iran" and "\u200bIran" two different strings.
-INVISIBLE = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
+# The joiners U+200C and U+200D are kept: Persian spelling needs them.
+INVISIBLE = re.compile("[\u200b\u2060\ufeff]")
 
 
 def clean_text(text: str | None) -> str:
@@ -145,7 +146,8 @@ def save(conn: sqlite3.Connection, articles: Iterable[Article]) -> int:
 
 def collect(conn: sqlite3.Connection, sources: Mapping[str, str],
             now: datetime | None = None,
-            robots: http.Robots | None = None) -> dict[str, SourceHealth]:
+            robots: http.Robots | None = None,
+            origin: Origin = "rss") -> dict[str, SourceHealth]:
     """Fetch every source. One failing source does not stop the others.
 
     Returns the health of each source: items in the feed, how many were new,
@@ -161,6 +163,8 @@ def collect(conn: sqlite3.Connection, sources: Mapping[str, str],
             articles = fetch_feed(name, url, now, robots)
             if not articles:
                 raise ValueError("feed is empty")
+            for a in articles:
+                a["origin"] = origin
             seen_before = conn.execute(
                 "SELECT 1 FROM articles WHERE source = ? LIMIT 1", (name,)).fetchone()
             health: SourceHealth = {"fetched": len(articles), "new": save(conn, articles)}

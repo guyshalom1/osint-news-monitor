@@ -195,6 +195,7 @@ def test_cli_report_writes_report_brief_and_charts(tmp_path):
 
 def test_cli_collect_fails_loudly_when_every_source_fails(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "SOURCES", {"Broken": str(tmp_path / "missing.xml")})
+    monkeypatch.setattr(cli, "REGIONAL_FEEDS", {})
     db = tmp_path / "articles.db"
     assert cli.main(["--db", str(db), "--quiet", "collect"]) == 1
     status = json.loads((tmp_path / "source_status.json").read_text())

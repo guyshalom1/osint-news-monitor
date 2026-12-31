@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import base64
 import logging
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -25,6 +25,8 @@ from .assessment import CONFIDENCE_NOTE
 from .dedupe import tidy_title
 from .gdelt_events import headline
 from .models import AnalysisResult, Assessment, Comparison, SourceHealth
+from .official import RECENT, Notice
+from .regional import LanguageView
 from .report import countries_with_data, trend_series
 from .sources import COUNTRY
 from .strike_watch import LIMITS, SIGNS, Watch, bottom_line, past_and_present, record
@@ -115,7 +117,7 @@ def source_caveats(result: AnalysisResult,
         caveats.append(f"{result['reprints_removed']} reprints of the same headline under "
                        "other domains were removed before counting.")
     caveats += [
-        "English-language outlets only. Hebrew, Persian and Arabic coverage is not seen.",
+        "Trends and tone are measured on English-language outlets only.",
         "Tone is measured with two short word lists. They catch explicit military and "
         "negotiation vocabulary and miss irony, implication and hypotheticals.",
         "Coverage is not events. A rise in articles is a reason to look, not a finding "
@@ -159,13 +161,25 @@ def watch_context(watch: Watch | None, signs: Mapping[tuple[str, str], Mapping[s
     }
 
 
+def official_context(notices: tuple[Sequence[Notice], Sequence[str]] | None,
+                     now: datetime) -> dict[str, Any] | None:
+    """Notices updated in the last two weeks, departure language first."""
+    if notices is None:
+        return None
+    since = (now - RECENT).isoformat()
+    recent = sorted((n for n in notices[0] if n.updated >= since), key=lambda n: not n.departure)
+    return {"read": bool(notices[0]), "recent": recent, "failed": notices[1],
+            "leaving": sum(n.departure for n in recent)}
+
+
 def build_context(result: AnalysisResult, comparison: Comparison | None,
                   assessment: Assessment, now: datetime, out_dir: Path,
                   health: Mapping[str, Any] | None = None,
                   backfill: Mapping[str, Any] | None = None,
                   watch: Watch | None = None,
                   signs: Mapping[tuple[str, str], Mapping[str, str]] | None = None,
-                  ) -> dict[str, Any]:
+                  notices: tuple[Sequence[Notice], Sequence[str]] | None = None,
+                  languages: Sequence[LanguageView] = ()) -> dict[str, Any]:
     """Everything the template needs, as plain values."""
     series = trend_series(result)
     return {
@@ -179,6 +193,7 @@ def build_context(result: AnalysisResult, comparison: Comparison | None,
         "hours": assessment["hours"],
         "bluf": ([bottom_line(watch)] if watch else []) + bluf(result, assessment),
         "watch": watch_context(watch, signs, out_dir),
+        "official": official_context(notices, now), "languages": languages,
         "judgments": assessment["judgments"],
         "new_stories": assessment["new_stories"],
         "rising": assessment["rising"],
@@ -220,12 +235,14 @@ def make_brief(result: AnalysisResult, comparison: Comparison | None,
                health: Mapping[str, Any] | None = None,
                backfill: Mapping[str, Any] | None = None,
                pdf: bool = False, watch: Watch | None = None,
-               signs: Mapping[tuple[str, str], Mapping[str, str]] | None = None) -> Path:
+               signs: Mapping[tuple[str, str], Mapping[str, str]] | None = None,
+               notices: tuple[Sequence[Notice], Sequence[str]] | None = None,
+               languages: Sequence[LanguageView] = ()) -> Path:
     """Write brief.html (and brief.pdf) into out_dir. Call after make_report,
     which draws the charts this embeds. Returns the HTML path."""
     out_dir = Path(out_dir)
     html = render_html(build_context(result, comparison, assessment, now, out_dir,
-                                     health, backfill, watch, signs))
+                                     health, backfill, watch, signs, notices, languages))
     path = out_dir / "brief.html"
     path.write_text(html, encoding="utf-8")
     if pdf:

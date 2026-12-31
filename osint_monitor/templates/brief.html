@@ -36,6 +36,7 @@
   .basis { margin: 3px 0 0; color: #3a3a38; }
   .caveat { margin: 3px 0 0; color: #6b6a64; font-size: 14px; }
   .caveat::before { content: "Caveat: "; font-weight: 600; }
+  td.meta { white-space: nowrap; }
   .watch { border-left-color: #c0392b; background: #fdf7f6; }
   table.grid td.present { background: #fbeae7; } table.grid td.absent { background: #eef4fb; }
   table.grid td, table.grid th { padding-left: 6px; }
@@ -92,13 +93,38 @@
   </td>{% endfor %}</tr>
   {% endfor %}
 </table>
-<p class="note">Compiled by hand on 31 December 2026 from published sources. Each &ldquo;yes&rdquo; links to its source; the number is days between publication and the date. &ldquo;Not found&rdquo; is not &ldquo;no&rdquo;. In August 2026 US strikes had ended two days before the crisis.</p>
+<p class="note">Compiled on 31 December 2026 from published sources. Each &ldquo;yes&rdquo; links to its source; the number is days between publication and the date. &ldquo;Not found&rdquo; is not &ldquo;no&rdquo;. In August 2026 US strikes had ended two days before the crisis.</p>
 {% endif %}
 <ul class="limits">
   {% for x in watch.limits %}
   <li>{{ x }}</li>
   {% endfor %}
 </ul>
+{% endif %}
+
+{% if official %}
+<h2>Official notices, last 14 days</h2>
+<p class="basis"><b>{% if official.leaving %}{{ official.leaving }} updated notice{{ "s" if official.leaving > 1 }} with departure language.{% elif official.read %}No updated notice speaks of staff or citizens leaving.{% else %}No notice could be read on this run.{% endif %}</b> US and UK travel notices and IAEA news, read at the source.</p>
+{% if official.recent %}
+<table>
+  {% for n in official.recent %}
+  <tr><td class="meta">{{ n.updated[:10] }}</td><td>{{ n.issuer }}</td><td>{% if n.link|safe_url %}<a href="{{ n.link|safe_url }}" rel="noopener noreferrer">{{ n.subject }}</a>{% else %}{{ n.subject }}{% endif %}</td><td>{{ n.text|truncate(150) }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% if official.failed %}<p class="note">Not read on this run: {{ official.failed|join(", ") }}.</p>{% endif %}
+{% endif %}
+
+{% if languages %}
+<h2>In the region's languages</h2>
+<table>
+  <tr><th>Language</th><th>Iran in headlines, last 24 hours</th><th>Six days before</th><th>Latest on Iran</th></tr>
+  {% for v in languages %}
+  <tr><td>{{ v.language }}</td><td>{{ v.recent_iran }} of {{ v.recent_all }}</td><td>{{ v.earlier_iran }} of {{ v.earlier_all }}</td>
+  <td dir="rtl" style="text-align:right">{% for a in v.latest %}<div>{% if a.link|safe_url %}<a href="{{ a.link|safe_url }}" rel="noopener noreferrer">{{ a.title }}</a>{% else %}{{ a.title }}{% endif %}</div>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+<p class="note">Shown as is, not part of any trend or score. Collection began on 31 December 2026.</p>
 {% endif %}
 
 <h2>Key judgments</h2>

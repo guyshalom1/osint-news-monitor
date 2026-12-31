@@ -39,7 +39,8 @@ def load_articles(conn: sqlite3.Connection, days: int,
     since = (now - timedelta(days=days)).isoformat()
     rows = conn.execute(
         "SELECT source, title, summary, link, published, origin FROM articles "
-        "WHERE published >= ? AND published <= ? ORDER BY published DESC, rowid",
+        "WHERE published >= ? AND published <= ? AND origin IS NOT 'regional' "
+        "ORDER BY published DESC, rowid",
         (since, (now + timedelta(hours=1)).isoformat()),   # drop items dated in the future
     ).fetchall()
     return [{

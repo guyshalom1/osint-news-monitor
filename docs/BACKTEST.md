@@ -71,7 +71,7 @@ The honest use of the second measure is to tell an analyst when to look. Two war
 
 ## Data quality
 
-- **Coercion was dropped.** The protocol required 60 of 100 hand-checked articles to be about US or Israeli pressure on Iran. 14 were (`history/coercion_labels.csv`). GDELT's codes for "threaten" and "coerce" mostly catch prisoner swaps, trials and unrelated news.
+- **Coercion was dropped.** The protocol required 60 of 100 individually checked articles to be about US or Israeli pressure on Iran. 14 were (`history/coercion_labels.csv`). GDELT's codes for "threaten" and "coerce" mostly catch prisoner swaps, trials and unrelated news.
 - **The preparation words are noisy on ordinary days.** In 60 random articles, about 8 were about military steps toward Iran. In the two run-ups most were.
 - **Missing files:** 14 June to 1 July 2025 (GDELT outage, during the war), 10 November 2022, 23 March 2023. Four truncated files in November 2020 are treated as missing.
 
@@ -80,7 +80,7 @@ The honest use of the second measure is to tell an analyst when to look. Two war
 - Two wars. Nothing here is a probability.
 - **Undisclosed strikes.** US media reported unannounced low-level strikes on the Iranian coast from September 2026. The project is about the opening of a broad war, so they are treated as background, but scoring stops at 30 August 2026 because later days cannot be labeled quiet.
 - **Forces already in place.** US carriers and tankers never left after 2026. A third round could open with nothing new to report.
-- The labels, the event list and the matrix were compiled by one team in one pass. Some sources were read as search extracts. `history/events.csv` marks the confidence of each row.
+- The labels, the event list and the matrix were compiled with AI assistance in one pass, with sources on every row. Some sources were read as search extracts. `history/events.csv` marks the confidence of each row.
 - GDELT sees what is online and indexed. Hebrew, Persian and Arabic outlets are in it, but the word list is English.
 
 ## What would change this

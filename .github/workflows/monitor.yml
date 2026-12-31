@@ -79,7 +79,7 @@ jobs:
       - name: Build report and brief
         run: |
           osint-monitor --db "$DB" report --keywords $KEYWORDS --days 7 --out _data/reports/latest --pdf \
-            --history _data/history --log _log/strike_watch.csv
+            --history _data/history --log _log/strike_watch.csv --official
           # Keep one dated text copy a day, so past assessments can be checked against events.
           mkdir -p _data/reports/archive
           grep -v '^!\[' _data/reports/latest/report.md > "_data/reports/archive/$(date -u +%F).md"

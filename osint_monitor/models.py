@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Literal, TypedDict
 
 Confidence = Literal["High", "Medium", "Low"]
-Origin = Literal["rss", "gdelt"]
+Origin = Literal["rss", "gdelt", "regional"]
 
 
 class Article(TypedDict, total=False):

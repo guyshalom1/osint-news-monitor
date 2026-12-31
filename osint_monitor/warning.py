@@ -19,7 +19,7 @@ from statistics import mean, median
 
 from .gdelt_events import DayCounts
 
-# "coercion" was meant to be a fourth. Only 14 of 100 hand-checked articles were
+# "coercion" was meant to be a fourth. Only 14 of 100 checked articles were
 # about pressure on Iran, so the protocol dropped it before anything was scored.
 COMPONENTS = ("attention", "talks", "tone")
 SECOND = ("preparation",)            # tested after the index failed: exploratory

@@ -32,8 +32,10 @@ from .collector import collect, connect, prune
 from .gdelt import backfill
 from .gdelt_events import load_series, save_series, update_series
 from .http import Robots
+from .official import collect_notices, official_lines
+from .regional import regional_lines, regional_summary
 from .report import make_report, update_readme
-from .sources import SOURCES
+from .sources import REGIONAL_FEEDS, SOURCES
 from .strike_watch import Watch, append_log, build_watch, load_signs, watch_lines
 from .warning import load_ledger, onsets
 from .watch_charts import make_watch_chart
@@ -65,6 +67,8 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--pdf", action="store_true", help="also write brief.pdf (needs WeasyPrint)")
     rep.add_argument("--history", help="folder with the GDELT daily series and the event "
                                        "ledger: adds the strike watch")
+    rep.add_argument("--official", action="store_true",
+                     help="read US and UK travel notices and IAEA news now")
     rep.add_argument("--log", help="CSV file to append the strike-watch reading to")
     rep.add_argument("--readme", help="README file whose assessment block to refresh")
 
@@ -137,6 +141,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "collect":
         results = collect(conn, SOURCES, robots=Robots())
+        results |= collect(conn, {n: url for n, (_, url) in REGIONAL_FEEDS.items()},
+                           robots=Robots(), origin="regional")
         failed = [name for name, r in results.items() if "error" in r]
         log.info("%d of %d sources collected, %d new articles",
                  len(results) - len(failed), len(results),
@@ -168,8 +174,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         comparison = compare_countries(conn, args.keywords, args.days, now=now)
         assessment = build_assessment(result, comparison, now)
         watch = strike_watch(Path(args.history), Path(args.out), now) if args.history else None
+        notices, unread = (collect_notices(robots=Robots()) if args.official else ([], []))
+        languages = regional_summary(conn, now)
+        extra = watch_lines(watch) if watch else []
+        if args.official:
+            extra += official_lines(notices, unread, now)
+        extra += regional_lines(languages)
         path = make_report(result, args.out, comparison, assessment, now=now,
-                           extra=watch_lines(watch) if watch else ())
+                           extra=extra)
         if watch and args.log and append_log(args.log, watch, now, __version__):
             log.info("logged the reading for %s", watch.preparation.day)
         log.info("%d matching articles. Report: %s", result["total"], path)
@@ -177,7 +189,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             brief = make_brief(result, comparison, assessment, args.out, now,
                                health=read_status(data_dir / "source_status.json"),
                                backfill=read_status(data_dir / "backfill_status.json"),
-                               pdf=args.pdf, watch=watch,
+                               pdf=args.pdf, watch=watch, languages=languages,
+                               notices=(notices, unread) if args.official else None,
                                signs=load_signs(Path(args.history) / "indications.csv")
                                if watch else None)
             log.info("Brief: %s", brief)
