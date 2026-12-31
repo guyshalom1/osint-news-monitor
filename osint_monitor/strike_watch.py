@@ -156,15 +156,19 @@ def bottom_line(w: Watch) -> str:
     """The one sentence a reader takes away."""
     t = w.track
     if not w.preparation_high:
+        level = ("above its alarm level" if w.general_high else
+                 "just under its alarm level" if w.general_pct >= 85 else "not alarmed")
         return ("The surge in reports of evacuations and force movements that came before both "
-                "wars with Iran is not in the coverage now. Its absence is not reassurance.")
+                "wars with Iran is not in the coverage now. General coverage is "
+                f"{level} (percentile {w.general_pct}). Neither measure has separated wars from "
+                "false alarms, so this is not reassurance.")
     if w.general_high:
         return ("Reports of evacuations and force movements are surging, and so is the general "
                 f"alarm. In {t.loud_episodes} past episodes that looked like this, "
                 f"{t.loud_before_war} were followed by war within a week.")
     return ("Reports of evacuations and force movements are surging while general coverage is "
-            "not alarmed. This is how coverage looked before both wars. It also looked like "
-            f"this in {t.quiet_episodes - t.before_war} episodes that led to no war.")
+            "below its alarm level. This is how coverage looked before both wars. It also looked "
+            f"like this in {t.quiet_episodes - t.before_war} episodes that led to no war.")
 
 
 def record(w: Watch) -> str:
@@ -180,6 +184,7 @@ LIMITS = [
     "it gives no date and no percentage for a third.",
     "The preparation measure was defined after the first index had failed, on the same events. "
     "It is a hypothesis under test in the forward log.",
+    "It was a coin flip in the backtest (AUC 0.52), and it rings about seven times a year.",
     "US carriers, tankers and fighters are already in the region. A third round could open "
     "without a new wave of deployments for the media to report.",
     "Undisclosed low-level strikes were reported from September 2026 on. They are treated as "

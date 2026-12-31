@@ -88,11 +88,11 @@
   {% for label, cells in watch.grid %}
   <tr><td>{{ label }}</td>{% for c in cells %}<td class="{{ c.status }}">
     {%- if c.status == "present" %}{% if c.source_url|safe_url %}<a href="{{ c.source_url|safe_url }}" title="{{ c.what }}" rel="noopener noreferrer">yes</a>{% else %}yes{% endif %}{% if c.lead_days not in ("", None) %} <span class="meta">{{ c.lead_days }}d</span>{% endif %}
-    {%- elif c.status == "absent" %}no{% else %}<span class="meta">not found</span>{% endif -%}
+    {%- elif c.status == "in_place" %}<a href="{{ c.source_url|safe_url }}" title="{{ c.what }}" rel="noopener noreferrer">already in place</a>{% elif c.status == "absent" %}no{% elif c.status == "not_searched" %}<span class="meta">not searched</span>{% else %}<span class="meta">not found</span>{% endif -%}
   </td>{% endfor %}</tr>
   {% endfor %}
 </table>
-<p class="note">Compiled by hand on 31 December 2026 from published sources. Each &ldquo;yes&rdquo; links to its source; the number is days between publication and the date. &ldquo;Not found&rdquo; is not &ldquo;no&rdquo;.</p>
+<p class="note">Compiled by hand on 31 December 2026 from published sources. Each &ldquo;yes&rdquo; links to its source; the number is days between publication and the date. &ldquo;Not found&rdquo; is not &ldquo;no&rdquo;. In August 2026 US strikes had ended two days before the crisis.</p>
 {% endif %}
 <ul class="limits">
   {% for x in watch.limits %}

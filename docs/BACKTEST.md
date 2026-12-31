@@ -1,24 +1,28 @@
 # Does the news see a war with Iran coming?
 
-Results of the backtest defined in [PROTOCOL.md](PROTOCOL.md). The rules, the event list and the scored days were committed before the scores ([`5d48a91`](https://github.com/guyshalom1/osint-news-monitor/commit/5d48a91)). `osint-monitor backtest` reproduces every number here from `history/`.
+Results of the backtest defined in [PROTOCOL.md](PROTOCOL.md). The rules, the event list and the scored days were committed before the scores (`5d48a91`). `osint-monitor backtest` reproduces every number here from `history/`.
 
 ## Answer
 
-**General coverage gave no warning.** An index of volume, tone and talks was no better than chance at telling the week before a strike from any other week. It caught 1 of 9 strikes and raised 42 false alarms. Before both wars the coverage was *calm*: talks were under way, and the tone was milder than usual.
+**No. Neither measure told wars from false alarms.**
 
-**Reports of preparation did rise before both wars**, 1 day ahead in June 2025 and about 2 weeks ahead in February 2026. Evacuated embassies, carriers and airspace closures filled the coverage while its general tone stayed ordinary. The same rise happened in 58 other episodes that led to no war.
+**General coverage** (volume, tone and talks, the index chosen in advance) was no better than chance at telling the week before a strike from any other week: AUC 0.46, 1 of 9 strikes caught, 42 false alarms.
 
-So the honest use of this measure is as a trigger for an analyst to look, not as a forecast. Two wars cannot support a percentage or a date for a third.
+**Reports of preparation** (evacuations, force movements, airspace) rang before both wars, and in 58 other episodes: AUC 0.52, a coin flip. Scored on the two wars alone it reaches 0.63, still inside chance (p = 0.23). The word list was written knowing how both wars began, so its two hits are partly built in.
+
+The honest use of the second measure is to tell an analyst when to look. Two wars cannot support a percentage or a date for a third.
 
 ![Before two wars and now](strike_watch.png)
 
 ## The two run-ups
 
-**June 2025.** Israel struck on 12 June at about 23:45 UTC. Until 10 June there were 0 to 9 preparation articles a day in the GDELT file, almost none of them about Iran. On 11 June there were 43, led by the order to move non-essential staff out of the Baghdad embassy. That file was public on 12 June at 07:00 UTC, about 17 hours before the first strike. US-Iran talks were on the calendar for 15 June, and general coverage read +0.2: an ordinary day.
+**June 2025.** Israel struck on 12 June at about 23:45 UTC. Until 10 June there were 0 to 9 preparation articles a day in the GDELT file, almost none of them about a strike on Iran. On 11 June there were 43, led by the order to move non-essential staff out of the Baghdad embassy. That file was public on 12 June at 07:00 UTC, about 17 hours before the first strike. US-Iran talks were on the calendar for 15 June. The warning was one day of coverage and essentially one story.
 
-**February 2026.** The US and Israel struck on 28 February at 06:15 UTC. The rise began on 13 February with 116 articles, when a second carrier was ordered to the region. It continued through the 10 to 15 day ultimatum (19 February), the order to leave the Beirut embassy (23 February) and the departure of staff from Israel (27 February). February 2026 was also the month with the highest share of articles on talks in the whole series, and general coverage read -0.5. (Second and third were April and May 2025, just before the first war.)
+**February 2026.** The US and Israel struck on 28 February at 06:15 UTC. Preparation reports were elevated on and off from 11 January, through the crisis over the killing of protesters. The last episode began on 13 February with 116 articles, when a second carrier was ordered to the region. It continued through the 10 to 15 day ultimatum (19 February), the order to leave the Beirut embassy (23 February) and the departure of staff from Israel (27 February). The start date depends on how episodes are grouped: with a 10-day gap instead of 7 there is one episode, beginning 48 days before the war, instead of a false alarm followed by a hit.
 
-**The crises that ended without a strike** in June 2019, January 2020 and January 2026 show the opposite: preparation was as high as before the wars, and general coverage was far more alarmed (+2.0 to +3.0). Loud crises were called off, and the wars opened behind talks. That contrast was noticed after the fact and rests on two wars and three crises, so it is a hypothesis. It is not a filter either: 53 of the alarm episodes since 2018 combined high preparation with unalarmed coverage, and 2 of them came before a war.
+**The composite read ordinary before both wars, for different reasons.** In June 2025 volume and tone were near normal. In February 2026 Iran's share of coverage was in the top 5% since 2018, but record coverage of talks cancelled it out in the average. The three months with the highest share of articles on talks are February 2026, April 2025 and May 2025: scheduled talks preceded both wars and are no reassurance.
+
+**Near misses do not separate either.** Three of the five crises that ended without a strike were loud (+2.0 to +3.0) and two were not (May 2025, April 2026). One of the loud ones, January 2026, came six weeks before a war.
 
 <!-- cases:start -->
 | Case | What followed | Coverage through | Preparation share | Preparation | General |
@@ -54,7 +58,7 @@ So the honest use of this measure is as a trigger for an analyst to look, not as
 <!-- results:end -->
 
 - **AUC** is the chance that a random day in the week before a strike scores above a random other day. 0.50 is a coin flip. **AUC needed** is what 5% of random placements of the strikes reach by luck.
-- **Alarms** are the top 10% of days, grouped into episodes. A strike is caught if an alarm rang on a reading published in the 7 days before it.
+- **Alarms** are the top 10% of days, grouped into episodes. The level is set over the whole period, in hindsight; a level set only from past days catches the same four strikes. A strike is caught if an alarm rang on a reading published in the 7 days before it.
 - Any week has a 24% chance of containing a preparation alarm. Both wars being preceded by one would happen by luck about 6% of the time, before counting that this was the second measure tried.
 
 ![Every alarm since 2018](record.png)
@@ -63,6 +67,7 @@ So the honest use of this measure is as a trigger for an analyst to look, not as
 
 - **A boundary bug.** A reading published on the morning of a strike, before the strike, was left out of the scored days. Fixing it moved the primary AUC from 0.465 to 0.457 and the preparation measure from 3 strikes caught to 4 (it added June 2025, whose alarm came that morning). The conclusion on the general index did not change. `test_reading_published_on_the_morning_of_a_strike_is_scored` covers it.
 - **The second measure** was registered in the protocol after the first one failed and before it was computed. It was scored on the same events, so it is exploratory.
+- **Commit order is self-reported.** The freeze, the second hypothesis and the results were committed on the same day by the same people. The forward log is the real test.
 
 ## Data quality
 
@@ -80,4 +85,4 @@ So the honest use of this measure is as a trigger for an analyst to look, not as
 
 ## What would change this
 
-The [forward log](https://github.com/guyshalom1/osint-news-monitor/tree/readings) records every reading from 2027 on, one commit each, never rewritten. It is scored against one target, set in advance: a multi-site strike on Iranian land, acknowledged by the US or Israel, on a named date.
+The forward log (branch `readings`, from January 2027) records every reading, one commit each, never rewritten. It is scored against one target, set in advance: a multi-site strike on Iranian land, acknowledged by the US or Israel, on a named date.

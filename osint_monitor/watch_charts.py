@@ -68,10 +68,10 @@ def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequenc
             ax2.annotate(case.label, (case.general.index, case.preparation.index),
                          xytext=(-8, 0), textcoords="offset points", ha="right", va="center",
                          fontsize=9, color=WAR, fontweight="bold")
-    ax2.set_xlabel("General coverage: volume, tone, few talks  (higher = more alarmed)",
+    ax2.set_xlabel("Composite of volume, tone and (few) talks  (higher = more alarmed)",
                    fontsize=9, color=MUTED)
     ax2.set_ylabel("Preparation reports  (higher = more)", fontsize=9, color=MUTED)
-    ax2.set_title("Before both wars: many preparation reports, calm general coverage\n"
+    ax2.set_title("Before both wars: preparation reports up, composite near normal\n"
                   "Dashed lines: alarm level, the top 10% of days", loc="left", fontsize=11,
                   color=INK)
     ax2.legend(loc="lower right", fontsize=8.5, frameon=True, facecolor=SURFACE, edgecolor=GRID)
@@ -110,13 +110,16 @@ def make_record_chart(w: Watch, openers: Sequence[LedgerEvent], path: Path) -> N
         ax.axvline(x(e.start.date()), color=WAR, linewidth=1.6)
         ax.annotate(e.label, (x(e.start.date()), -2.9), xytext=(-5, 0), textcoords="offset points",
                     ha="right", fontsize=9.5, color=WAR, fontweight="bold")
+    ax.axvspan(x(w.track.last), x(days[-1]) + 20, color="#efeee9", linewidth=0, zorder=0)
+    ax.annotate("not scored", (x(w.track.last) + 6, -3.1), fontsize=8.5, color=MUTED)
     ax.set_ylim(-3.4, 6.2)
     ax.set_xlim(x(days[0]), x(days[-1]) + 20)
     ax.xaxis_date()
     ax.grid(axis="y", color=GRID, linewidth=1)
     t = w.track
     ax.set_title(f"{t.episodes} alarms (marks on top), {t.before_war} before a war (red). "
-                 "Preparation reports against baseline, 2018 to now", loc="left", fontsize=11,
+                 f"Preparation reports against baseline, scored {t.first:%B %Y} to {t.last:%B %Y}",
+                 loc="left", fontsize=11,
                  color=INK)
     style(ax)
     fig.tight_layout()

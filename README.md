@@ -5,7 +5,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Can open news coverage warn of a war with Iran? I tested it on every US and Israeli strike since 2023, two of which opened wars. General coverage could not. Reports of preparation rose before both wars, and also in 58 episodes that led to none.**
+**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. This repository shows the test, the false alarms, and what an analyst can still say.**
 
 This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
@@ -17,19 +17,21 @@ Built by a delegate intern at Israel's Permanent Mission to the UN, to automate 
 
 *Snapshot of 30 December 2026. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/strike_watch.png), rebuilt daily.*
 
-| | Before the June 2025 war | Before the 2026 war | Crises called off (2019, 2020, Jan 2026) |
+| | June 2025 war | 2026 war | Five crises without a strike |
 |---|---|---|---|
-| Reports of evacuations, airspace closures, force movements | Jumped, 1 day ahead | High for 2 weeks | High |
-| General coverage: volume, tone, few talks | Ordinary | Ordinary, with record talk of talks | Alarmed |
+| Reports of evacuations and force movements | Jumped, 1 day ahead | Elevated on and off for weeks | High in 3 of 5 |
+| Composite of volume, tone and talks | Near normal | Near normal: very high volume, cancelled out by record coverage of talks | High in 3 of 5 |
 
-What the backtest found, in the order it matters:
+What the backtest found:
 
-1. **General coverage is not a warning.** The index chosen in advance caught 1 of 9 strikes, with 42 false alarms (AUC 0.46, where 0.50 is a coin flip).
-2. **Both wars opened behind diplomacy.** The three months with the highest share of coverage on talks since 2018 are February 2026, April 2025 and May 2025. The loud crises were the ones called off.
-3. **Reports of preparation rang before both wars,** and in 58 other episodes. That makes them a reason to look, not a forecast.
-4. **It cannot say when a third war would open.** Two cases give no percentage and no date. US forces are also already in the region, so the next one may leave less to report.
+1. **The index chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms (AUC 0.46, where 0.50 is a coin flip).
+2. **Preparation reports also failed the test** (AUC 0.52). They rang before both wars and in 58 other episodes. A reason to look, not a warning.
+3. **Scheduled talks are no reassurance.** The three months with the highest share of coverage on talks since 2018 are February 2026, April 2025 and May 2025, just before the two wars.
+4. **It cannot say when a third war would open.** Two cases give no percentage and no date, and US forces are already in the region.
 
-The question, the rules, the event list and the scored days were committed before the scores. Full results, corrections and limits: [docs/BACKTEST.md](docs/BACKTEST.md). Rules: [docs/PROTOCOL.md](docs/PROTOCOL.md). Every live reading is appended to a [log that is never rewritten](https://github.com/guyshalom1/osint-news-monitor/tree/readings), which is the only test that is not hindsight.
+What a tool cannot do, an analyst has to: **[Is a third war with Iran being prepared?](docs/ASSESSMENT.md)** is a one-page assessment with competing explanations and the signposts that would change it.
+
+Results, corrections and limits: [docs/BACKTEST.md](docs/BACKTEST.md). Rules, fixed before scoring: [docs/PROTOCOL.md](docs/PROTOCOL.md). From January 2027 every live reading is appended to the `readings` branch, which is never rewritten. That is the only test that is not hindsight.
 
 ## The brief
 
@@ -216,7 +218,7 @@ osint_monitor/
   cli.py         command-line interface (osint-monitor)
 history/         daily series 2018 to 2026, sourced event ledger, indications matrix
 tests/           170 tests, no network: faked HTTP, a sample feed, a labeled sample
-docs/            protocol, backtest results, audit of the first version
+docs/            assessment, protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI
 ```
 

@@ -99,7 +99,7 @@ def test_signs_matrix_is_complete_and_sourced():
     signs = load_signs(HISTORY / "indications.csv")
     assert len(signs) == 70
     for row in signs.values():
-        assert row["status"] in ("present", "absent", "not_found")
+        assert row["status"] in ("present", "absent", "in_place", "not_found", "not_searched")
         assert row["status"] != "present" or row["source_url"].startswith("https://")
 
 
