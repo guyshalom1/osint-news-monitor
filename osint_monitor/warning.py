@@ -22,6 +22,7 @@ from .gdelt_events import DayCounts
 # "coercion" was meant to be a fourth. Only 14 of 100 hand-checked articles were
 # about pressure on Iran, so the protocol dropped it before anything was scored.
 COMPONENTS = ("attention", "talks", "tone")
+SECOND = ("preparation",)            # tested after the index failed: exploratory
 
 SMOOTH_DAYS, SMOOTH_MIN = 3, 2       # a reading is a 3-day mean of at least 2 valid days
 BASELINE_DAYS, BASELINE_MIN = 90, 60
@@ -115,6 +116,7 @@ def measures(row: DayCounts) -> dict[str, float]:
         "attention": 100 * row.iran_events / row.events_all,
         "talks": -100 * row.talks / row.iran,
         "tone": -row.tone,
+        "preparation": 100 * row.preparation / row.iran,
     }
 
 
@@ -140,7 +142,7 @@ def readings(series: Mapping[str, DayCounts], wars: Sequence[tuple[date, date]],
         window = [measures(valid[d]) for i in range(SMOOTH_DAYS)
                   if (d := day - timedelta(days=i)) in valid]
         if len(window) >= SMOOTH_MIN:
-            smooth[day] = {k: mean(m[k] for m in window) for k in COMPONENTS}
+            smooth[day] = {k: mean(m[k] for m in window) for k in window[0]}
 
     def peacetime(day: date, seen_from: date) -> bool:
         # A campaign counts only once it has begun, seen from the reading's day.

@@ -78,3 +78,9 @@ The output never says "probability of a strike", "predicts", "imminent" or "no s
 Every live reading is appended with its timestamp to a log that is committed normally and never rewritten. It is the only evidence that will not be retrospective.
 
 Its target is defined now, because low-level strikes may be going on unannounced: **a multi-site strike on Iranian land, acknowledged by the United States or Israel, on a named date.**
+
+## Second hypothesis, added after the first result
+
+The index above was scored once and failed (`docs/BACKTEST.md`). This section was written after that and before the new measure was computed, so it is **exploratory**: the same events are used twice, and a good result here would be a hypothesis for the forward log, not a finding.
+
+Idea: before a strike, tone and volume may say nothing, while reports of *preparation* do. The measure is the share of Iran articles whose URL text mentions a drawdown (evacuation, embassy departures, travel warnings), airspace (closures, suspended flights) or force movement (carriers, bombers, refueling tankers, THAAD and Patriot deployments, troop buildup). The word list is `PREPARATION` in `osint_monitor/gdelt_events.py`. It follows the rows of the indications matrix, was written in one pass, and is not tuned. English-language URLs only. Same baseline, same scored days, same tests, same failure rule.

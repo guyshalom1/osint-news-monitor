@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import re
 import urllib.request
 import zipfile
 from collections.abc import Iterable, Iterator
@@ -35,6 +36,20 @@ COERCION = {"13", "15", "17"}      # threaten, show of force, coerce
 FORCE = {"18", "19", "20"}         # assault, fight, mass violence
 TALKS = {"03", "04", "05", "06"}   # intend to cooperate, consult, engage, cooperate
 SANCTIONS = "172"                  # administrative sanctions: mostly trade and domestic politics
+
+# Words in an article's URL that report preparation rather than rhetoric.
+PREPARATION = re.compile(
+    # drawdown: people told to leave
+    r"evacuat|ordered-departure|embass(?:y|ies)-(?:staff|personnel|to-close|closes|closed|closure)"
+    r"|(?:leave|leaving|depart|departure|withdraws?|pulls?|reduces?)-(?:\w+-){0,4}(?:embass|staff|personnel|iran|israel|iraq|qatar|bahrain)"
+    r"|travel-(?:advisory|warning|alert|advice)|shelter-in-place"
+    # airspace
+    r"|airspace|notam|(?:cancel|suspend|halt|divert)\w*-(?:\w+-){0,3}flights?"
+    r"|flights?-(?:\w+-){0,2}(?:cancel|suspend|halt|divert)"
+    # forces on the move
+    r"|aircraft-carrier|carrier-(?:strike|group)|strike-group|warships?|\bb-?(?:2|52)s?\b|bombers?"
+    r"|refuell?ing|tanker-aircraft|aerial-tankers?|thaad|patriot|troops?-|deploy|build-?up|reinforce",
+    re.IGNORECASE)
 
 
 class Event(NamedTuple):
@@ -59,6 +74,7 @@ class DayCounts(NamedTuple):
     force: int           # US or Israel uses force against Iran
     iran_coercion: int   # the reverse direction: Iran toward the US or Israel
     talks: int           # Iran and the US, Israel or a mediator, either direction
+    preparation: int     # articles whose URL reports evacuations, airspace or force moves
     tone: float          # mean article tone; lower is more negative
 
 
@@ -81,13 +97,16 @@ def parse_rows(lines: Iterable[str]) -> Iterator[Event | None]:
 def count_day(day: str, events: Iterable[Event], events_all: int) -> DayCounts:
     """Reduce one day's Iran events to distinct-article counts."""
     urls: dict[str, set[str]] = {k: set() for k in
-                                 ("iran", "coercion", "force", "iran_coercion", "talks")}
+                                 ("iran", "coercion", "force", "iran_coercion", "talks",
+                                  "preparation")}
     tone: dict[str, float] = {}
     n = 0
     for e in events:
         n += 1
         urls["iran"].add(e.url)
         tone[e.url] = e.tone     # tone belongs to the article, so it repeats per event
+        if PREPARATION.search(e.url.partition("//")[2].partition("/")[2]):
+            urls["preparation"].add(e.url)
         pair, root = {e.actor1, e.actor2}, e.code[:2]
         coercive = root in COERCION and not e.code.startswith(SANCTIONS)
         if e.actor1 in STRIKERS and e.actor2 == "IRN":
@@ -102,7 +121,7 @@ def count_day(day: str, events: Iterable[Event], events_all: int) -> DayCounts:
     mean_tone = sum(tone.values()) / len(tone) if tone else 0.0
     return DayCounts(day, events_all, n, len(urls["iran"]), len(urls["coercion"]),
                      len(urls["force"]), len(urls["iran_coercion"]), len(urls["talks"]),
-                     round(mean_tone, 4))
+                     len(urls["preparation"]), round(mean_tone, 4))
 
 
 def read_file(day: str, body: bytes) -> DayCounts:
@@ -124,7 +143,7 @@ def load_series(path: str | Path) -> dict[str, DayCounts]:
         return {r["day"]: DayCounts(
             r["day"], int(r["events_all"]), int(r["iran_events"]), int(r["iran"]),
             int(r["coercion"]), int(r["force"]), int(r["iran_coercion"]), int(r["talks"]),
-            float(r["tone"])) for r in csv.DictReader(f)}
+            int(r["preparation"]), float(r["tone"])) for r in csv.DictReader(f)}
 
 
 def save_series(path: str | Path, series: dict[str, DayCounts]) -> None:

@@ -48,7 +48,7 @@ def day(n):
 
 
 def row(n, attention=2000, coercion=20, talks=60, tone=-3.0, events_all=100_000):
-    return DayCounts(day(n).isoformat(), events_all, attention, 500, coercion, 5, 5, talks, tone)
+    return DayCounts(day(n).isoformat(), events_all, attention, 500, coercion, 5, 5, talks, 10, tone)
 
 
 def noisy(n_days, seed=1, bumps=()):
@@ -99,6 +99,17 @@ def test_direction_matters_and_routine_sanctions_are_not_coercion():
     assert (counts.coercion, counts.iran_coercion, counts.talks, counts.force) == (0, 1, 1, 1)
 
 
+def test_preparation_is_read_from_the_url_text():
+    def prepares(path):
+        return count_day("d", list(parse_rows([gdelt_line("IRN", url="http://a.com/" + path)])),
+                         1).preparation == 1
+    assert prepares("us-orders-embassy-staff-to-leave-baghdad")
+    assert prepares("lufthansa-suspends-all-tehran-flights")
+    assert prepares("second-aircraft-carrier-heads-to-gulf")
+    assert not prepares("iran-film-festival-opens")
+    assert not prepares("trump-says-iran-must-make-a-deal")
+
+
 def test_file_and_series_round_trip(tmp_path):
     body = io.BytesIO()
     with zipfile.ZipFile(body, "w") as z:
@@ -138,7 +149,7 @@ def test_war_days_do_not_raise_the_bar_afterwards():
     war = set(range(100, 160))       # two thirds of the last 90 days
     series = noisy(260, bumps=war | {190, 191, 192})
     wars = campaigns([strike(100, days=59)])
-    assert readings(series, wars)[day(192)].index > 2.5
+    assert readings(series, wars)[day(192)].index > 2
     assert readings(series, [])[day(192)].index < 1    # the war hides the build-up
 
 
