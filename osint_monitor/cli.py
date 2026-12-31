@@ -38,7 +38,7 @@ from .report import make_report, update_readme
 from .sources import REGIONAL_FEEDS, SOURCES
 from .strike_watch import Watch, append_log, build_watch, load_signs, watch_lines
 from .warning import load_ledger, onsets
-from .watch_charts import make_watch_chart
+from .watch_charts import make_run_up_chart, make_watch_chart
 
 log = logging.getLogger("osint_monitor")
 
@@ -116,6 +116,7 @@ def strike_watch(history: Path, out: Path, now: datetime) -> Watch | None:
         watch = build_watch(series, ledger, articles.get(max(series), []))
         out.mkdir(parents=True, exist_ok=True)
         openers = [e for e in onsets(ledger) if e.id in ROUND_OPENERS]
+        make_run_up_chart(watch, series, openers, out / "run_up.png")
         make_watch_chart(watch, series, openers, out / "strike_watch.png")
         return watch
     except (OSError, ValueError, KeyError) as err:

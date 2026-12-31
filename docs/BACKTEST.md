@@ -43,6 +43,8 @@ The honest use of the second measure is to tell an analyst when to look. Two war
 | Larak Island, August 2026 | strike, no war | 2026-08-29 | 2.0% | -0.4 | -0.5 |
 <!-- cases:end -->
 
+The 2026 war sits just below the alarm level (+2.9) in this table because it shows the last reading; the alarm rang earlier that week.
+
 "Preparation" and "General" are distances from a 90-day peacetime baseline, in robust standard deviations. Each row is the last reading that was public before the strike or the expected date.
 
 ## All scores

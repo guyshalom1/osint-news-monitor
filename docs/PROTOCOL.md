@@ -37,7 +37,7 @@ Each is a 3-day mean (at least 2 valid days), turned into a robust z-score (medi
 
 Beside the index, the raw attention level is shown as a percentile since 2018. If the two disagree, the output says so.
 
-100 random coercion articles, away from onsets, are labeled by hand. If fewer than 60% are about the US or Israel pressuring Iran, the component is dropped from the index and reported separately.
+100 random coercion articles, away from onsets, are labeled one by one. If fewer than 60% are about the US or Israel pressuring Iran, the component is dropped from the index and reported separately.
 
 **Outcome of the check, before scoring:** 14 of 100 (`history/coercion_labels.csv`). CAMEO 173 (arrest and detention) and 130 (generic threat) mostly catch prisoner swaps, trials and third-party news. The component is dropped. **The index has three components: attention, talks, tone.**
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
@@ -24,6 +25,43 @@ def x(day: date) -> int:
     return (day - EPOCH).days
 
 
+def draw_run_up(ax: Any, w: Watch, series: Mapping[str, DayCounts],
+                openers: Sequence[LedgerEvent]) -> None:
+    """Preparation reports in the 30 days before each war, and in the last 30."""
+    for event, color in zip(openers, (WAR_2, WAR)):
+        points = run_up(series, event.start)
+        ax.plot([p[0] for p in points], [p[1] for p in points], color=color, linewidth=2.4)
+        ax.annotate(event.label, points[-1], xytext=(6, 0), textcoords="offset points",
+                     va="center", fontsize=9.5, color=color, fontweight="bold")
+    points = run_up(series, w.preparation.stamp)
+    ax.plot([p[0] for p in points], [p[1] for p in points], color=NOW, linewidth=2.4)
+    ax.annotate("Now", points[-1], xytext=(6, 0), textcoords="offset points", va="center",
+                 fontsize=9.5, color=NOW, fontweight="bold")
+    ax.set_xlim(-30, 7)
+    ax.set_ylim(bottom=0)
+    ax.set_xticks([-30, -20, -10, 0], ["30 days\nbefore", "20", "10", "day it\nbegan / today"])
+    ax.yaxis.set_major_locator(MultipleLocator(5))
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    ax.grid(axis="y", color=GRID, linewidth=1)
+    ax.set_title("Reports of evacuations and force movements\n(% of articles on Iran)",
+                  loc="left", fontsize=11, color=INK)
+    style(ax)
+
+
+def make_run_up_chart(w: Watch, series: Mapping[str, DayCounts],
+                      openers: Sequence[LedgerEvent], path: Path) -> None:
+    """The run-up panel alone: the one chart a newcomer can read."""
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    fig.patch.set_facecolor(SURFACE)
+    draw_run_up(ax, w, series, openers)
+    t = w.track
+    fig.text(0.012, 0.012, f"The same alarm also rang in {t.episodes - t.before_war} episodes "
+             "since 2018 that led to no war. Data: GDELT.", fontsize=9, color=MUTED)
+    fig.tight_layout(rect=(0, 0.045, 1, 1))
+    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequence[LedgerEvent],
                      path: Path) -> None:
     """Left: preparation reports in the 30 days before each war, and in the last 30.
@@ -31,24 +69,7 @@ def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequenc
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5.6), gridspec_kw={"width_ratios": [1, 1.1]})
     fig.patch.set_facecolor(SURFACE)
 
-    for event, color in zip(openers, (WAR_2, WAR)):
-        points = run_up(series, event.start)
-        ax1.plot([p[0] for p in points], [p[1] for p in points], color=color, linewidth=2.4)
-        ax1.annotate(event.label, points[-1], xytext=(6, 0), textcoords="offset points",
-                     va="center", fontsize=9.5, color=color, fontweight="bold")
-    points = run_up(series, w.preparation.stamp)
-    ax1.plot([p[0] for p in points], [p[1] for p in points], color=NOW, linewidth=2.4)
-    ax1.annotate("Now", points[-1], xytext=(6, 0), textcoords="offset points", va="center",
-                 fontsize=9.5, color=NOW, fontweight="bold")
-    ax1.set_xlim(-30, 7)
-    ax1.set_ylim(bottom=0)
-    ax1.set_xticks([-30, -20, -10, 0], ["30 days\nbefore", "20", "10", "day it\nbegan / today"])
-    ax1.yaxis.set_major_locator(MultipleLocator(5))
-    ax1.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
-    ax1.grid(axis="y", color=GRID, linewidth=1)
-    ax1.set_title("Reports of evacuations and force movements\n(% of articles on Iran)",
-                  loc="left", fontsize=11, color=INK)
-    style(ax1)
+    draw_run_up(ax1, w, series, openers)
 
     ax2.scatter([g for g, _ in w.history.values()], [p for _, p in w.history.values()],
                 s=7, color="#dddcd6", linewidths=0, label="Every day since 2018")
@@ -68,19 +89,20 @@ def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequenc
             ax2.annotate(case.label, (case.general.index, case.preparation.index),
                          xytext=(-8, 0), textcoords="offset points", ha="right", va="center",
                          fontsize=9, color=WAR, fontweight="bold")
-    ax2.set_xlabel("Composite of volume, tone and (few) talks  (higher = more alarmed)",
+    ax2.set_xlabel("General coverage score: volume, tone, talks  (higher = more alarmed)",
                    fontsize=9, color=MUTED)
     ax2.set_ylabel("Preparation reports  (higher = more)", fontsize=9, color=MUTED)
-    ax2.set_title("Before both wars: preparation reports up, composite near normal\n"
+    ax2.set_title("Before both wars: preparation reports up, general score near normal\n"
                   "Dashed lines: alarm level, the top 10% of days", loc="left", fontsize=11,
                   color=INK)
     ax2.legend(loc="lower right", fontsize=8.5, frameon=True, facecolor=SURFACE, edgecolor=GRID)
     style(ax2)
 
     t = w.track
-    fig.text(0.012, 0.012, f"The preparation alarm also rang in {t.episodes - t.before_war} "
-             f"episodes since 2018 that led to no war. Data: GDELT daily event files, through "
-             f"{w.preparation.day}. Coverage, not probability.", fontsize=9, color=MUTED)
+    fig.text(0.012, 0.012, f"Dots show the last reading; before the 2026 war the "
+             f"alarm rang earlier that week. It also rang in {t.episodes - t.before_war} "
+             f"episodes since 2018 that led to no war. "
+             f"Data: GDELT, through {w.preparation.day}.", fontsize=9, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)

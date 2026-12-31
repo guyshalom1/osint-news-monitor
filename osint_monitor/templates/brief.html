@@ -103,15 +103,16 @@
 {% endif %}
 
 {% if official %}
-<h2>Official notices, last 14 days</h2>
-<p class="basis"><b>{% if official.leaving %}{{ official.leaving }} updated notice{{ "s" if official.leaving > 1 }} with departure language.{% elif official.read %}No updated notice speaks of staff or citizens leaving.{% else %}No notice could be read on this run.{% endif %}</b> US and UK travel notices and IAEA news, read at the source.</p>
-{% if official.recent %}
+<h2>Official notices</h2>
+<p class="basis"><b>{{ official.headline }}</b></p>
+{% if official.rows %}
 <table>
-  {% for n in official.recent %}
-  <tr><td class="meta">{{ n.updated[:10] }}</td><td>{{ n.issuer }}</td><td>{% if n.link|safe_url %}<a href="{{ n.link|safe_url }}" rel="noopener noreferrer">{{ n.subject }}</a>{% else %}{{ n.subject }}{% endif %}</td><td>{{ n.text|truncate(150) }}</td></tr>
+  {% for n in official.rows %}
+  <tr><td class="meta">{{ n.updated[:10] }}</td><td>{{ n.issuer }}</td><td>{% if n.link|safe_url %}<a href="{{ n.link|safe_url }}" rel="noopener noreferrer">{{ n.subject }}</a>{% else %}{{ n.subject }}{% endif %}</td><td>{{ (n.departure or n.text)|truncate(240) }}</td></tr>
   {% endfor %}
 </table>
 {% endif %}
+<p class="note">{{ official.note }}</p>
 {% if official.failed %}<p class="note">Not read on this run: {{ official.failed|join(", ") }}.</p>{% endif %}
 {% endif %}
 

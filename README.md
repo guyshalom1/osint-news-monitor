@@ -11,29 +11,29 @@ This tool watches how Iran is covered across open sources, writes a daily analyt
 
 Built by a delegate intern at Israel's Permanent Mission to the UN, to automate a task done by hand: following how an issue develops across sources before a meeting.
 
-## Strike watch
+## The answer in one chart
 
-![Before two wars and now](docs/strike_watch.png)
+![Reports of evacuations and force movements before two wars and now](docs/run_up.png)
 
-*Snapshot of 30 December 2026. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/strike_watch.png), rebuilt daily.*
+*30 December 2026. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/run_up.png), rebuilt daily.*
+
+Reports of evacuations and force movements did rise before both wars. They also rose in 58 other episodes that led to none, so they tell an analyst **when to look, not what will happen**.
 
 | | June 2025 war | 2026 war | Five crises without a strike |
 |---|---|---|---|
-| Reports of evacuations and force movements | Jumped, 1 day ahead | Elevated on and off for weeks | High in 3 of 5 |
-| Composite of volume, tone and talks | Near normal | Near normal: very high volume, cancelled out by record coverage of talks | High in 3 of 5 |
+| Reports of preparation | Jumped, 1 day ahead | Elevated on and off for weeks | High in 3 of 5 |
+| General coverage score: volume, tone, talks | Near normal | Near normal: very high volume, cancelled out by record coverage of talks | High in 3 of 5 |
 
-What the backtest found:
+1. **The score chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms. Its AUC, the chance of ranking a pre-strike day above an ordinary one, was 0.46; a coin flip is 0.50.
+2. **Preparation reports failed the same test** (AUC 0.52).
+3. **Scheduled talks are no reassurance.** The three months with the most coverage of talks since 2018 came just before the two wars.
+4. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
 
-1. **The index chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms (AUC 0.46, where 0.50 is a coin flip).
-2. **Preparation reports also failed the test** (AUC 0.52). They rang before both wars and in 58 other episodes. A reason to look, not a warning.
-3. **Scheduled talks are no reassurance.** The three months with the highest share of coverage on talks since 2018 are February 2026, April 2025 and May 2025, just before the two wars.
-4. **It cannot say when a third war would open.** Two cases give no percentage and no date, and US forces are already in the region.
+**What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
 
-What a tool cannot do, an analyst has to: **[Is a third war with Iran being prepared?](docs/ASSESSMENT.md)** is a one-page assessment with competing explanations and the signposts that would change it.
+**What is worth watching at the source:** departure orders were public before both wars, so every run reads the US travel advisories, UK travel advice for 11 countries and IAEA news directly.
 
-Because departure orders were public before both wars, each run also reads the notices at the source: US travel advisories, UK travel advice for 11 countries and IAEA news.
-
-Results, corrections and limits: [docs/BACKTEST.md](docs/BACKTEST.md). Rules, fixed before scoring: [docs/PROTOCOL.md](docs/PROTOCOL.md). From January 2027 every live reading is appended to the `readings` branch, which is never rewritten. That is the only test that is not hindsight.
+More: [results, corrections and limits](docs/BACKTEST.md), [the rules, fixed before scoring](docs/PROTOCOL.md). From January 2027 every live reading is added to the `readings` branch, which is never rewritten. That is the only test without hindsight.
 
 ## The brief
 
@@ -109,7 +109,8 @@ flowchart LR
 5. **Assess**: three judgments on the last 24 hours against the 24 hours before (volume, tone, framing between countries), each with a confidence level and the numbers behind it, then what changed: new stories and names mentioned more or less. Rule-based, with no language model.
 6. **Publish** the brief (HTML and PDF), the Markdown report and the charts to the `data` branch.
 
-## Method: how a judgment is made
+<details>
+<summary><b>Method: how a judgment is made</b></summary>
 
 Three rules, each added after the first version of this tool got something wrong on real data (see [docs/AUDIT.md](docs/AUDIT.md)).
 
@@ -125,7 +126,7 @@ Three rules, each added after the first version of this tool got something wrong
 
 ### Measured accuracy
 
-The two heuristics that read text are scored on 50 articles drawn at random from the live database and labeled by hand (`tests/fixtures/labeled_sample.json`). `make evaluate` reproduces the table, and the tests fail if a change pushes a score below its floor.
+The two heuristics that read text are scored on 50 articles drawn at random from the live database and labeled one by one, with AI assistance (`tests/fixtures/labeled_sample.json`). `make evaluate` reproduces the table, and the tests fail if a change pushes a score below its floor.
 
 | | Precision | Recall | F1 |
 |---|---|---|---|
@@ -135,6 +136,8 @@ The two heuristics that read text are scored on 50 articles drawn at random from
 | Tone: diplomacy list | 1.00 | 0.75 | 0.86 |
 
 The regex's weakness is precision: in a title-case headline every word looks like a name ("Refrigeration Systems"), and it cannot read "U.S.". The escalation list misses hostile acts described without its vocabulary (a cyberattack, "give them the hammer"). It is used only to compare one day with the next, where a consistent miss affects both sides equally. One annotator and 50 articles, so the scores are indicative.
+
+</details>
 
 ## Usage
 
@@ -163,7 +166,8 @@ osint-monitor --db data/articles.db report --keywords Iran Iranian Tehran --days
 
 Both extras are optional. Without `nlp` the names come from the regex fallback, and without `pdf` the brief is HTML only (it prints cleanly from a browser). Any topic works: `--keywords Hezbollah Lebanon`.
 
-## Design decisions
+<details>
+<summary><b>Design decisions</b></summary>
 
 - **Rule-based, not a language model.** The assessment is built from counts and short word lists, so the same data always gives the same text and every sentence can be traced to a number. That makes it auditable, which matters more than fluency for an analytic product.
 - **Confidence is stated, not implied, and it can go down.** Each judgment carries High, Medium or Low. Sample size sets the ceiling, and the robustness and noise checks lower it. One outlet repeating itself does not raise confidence.
@@ -181,7 +185,10 @@ Both extras are optional. Without `nlp` the names come from the regex fallback, 
 - **Data is state, not source.** The database and reports live on the `data` branch, which holds exactly one commit that each run replaces. A binary file cannot be diffed, so its history is only weight, and `main` stays a history of human changes. The last 14 days of snapshots are kept as workflow artifacts for rollback, the database is integrity-checked before it is published, and articles older than 180 days are pruned so the file stays far below GitHub's 100 MB limit.
 - **Failures are visible.** Each run records source health, a failed scheduled run opens a GitHub issue, and CI runs lint, type checks and tests on two Python versions, plus once without the optional dependencies.
 
-## Limitations
+</details>
+
+<details>
+<summary><b>Limitations</b></summary>
 
 - The assessment describes what media report, not what happens on the ground. Coverage volume is not importance: one outlet publishing many short updates can inflate a day's count.
 - Tone, names and trends are English only. Hebrew, Arabic and Persian headlines are counted and shown, not analyzed.
@@ -196,7 +203,10 @@ Both extras are optional. Without `nlp` the names come from the regex fallback, 
 - Reprint removal and story grouping compare headline words only (Jaccard similarity), so paraphrased headlines that share few words are treated as different stories. Grouping is deliberately conservative: one event can show up as two or three stories rather than risk merging unrelated ones.
 - The small spaCy model was trained on general news and web text. It misses some names in headlines, and the labeled sample is 50 articles from one topic and one week.
 
-## Project structure
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
 osint_monitor/
@@ -222,16 +232,18 @@ osint_monitor/
   models.py      typed shapes of the data passed between modules
   cli.py         command-line interface (osint-monitor)
 history/         daily series 2018 to 2026, sourced event ledger, indications matrix
-tests/           178 tests, no network: faked HTTP, a sample feed, a labeled sample
+tests/           183 tests, no network: faked HTTP, a sample feed, a labeled sample
 docs/            assessment, protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI
 ```
 
 The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELOG.md](CHANGELOG.md) for what changed and why.
 
+</details>
+
 ## How it was built
 
-Design, code and source research were done with AI assistance (Claude), including two adversarial roles: a veteran analyst who reviewed the design before the results and the claims after them, and a recruiter who read the finished project cold. Their objections changed the baseline, the scored period, the headline claim and several matrix cells. The commit history shows the order.
+Design, code and source research were done with AI assistance (Claude), including AI-simulated reviewers. One, in the role of a veteran warning analyst, attacked the design before the results and the claims after them. It changed the baseline, the scored period and the headline claim, and it caught a departure order the tool had missed. The commit history shows the order.
 
 ## Possible next steps
 

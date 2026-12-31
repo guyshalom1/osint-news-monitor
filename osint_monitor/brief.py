@@ -25,7 +25,7 @@ from .assessment import CONFIDENCE_NOTE
 from .dedupe import tidy_title
 from .gdelt_events import headline
 from .models import AnalysisResult, Assessment, Comparison, SourceHealth
-from .official import RECENT, Notice
+from .official import OFFICIAL_NOTE, Notice, headline_for, split_notices
 from .regional import LanguageView
 from .report import countries_with_data, trend_series
 from .sources import COUNTRY
@@ -163,13 +163,12 @@ def watch_context(watch: Watch | None, signs: Mapping[tuple[str, str], Mapping[s
 
 def official_context(notices: tuple[Sequence[Notice], Sequence[str]] | None,
                      now: datetime) -> dict[str, Any] | None:
-    """Notices updated in the last two weeks, departure language first."""
+    """Departure language first, whatever its age, then other recent notices."""
     if notices is None:
         return None
-    since = (now - RECENT).isoformat()
-    recent = sorted((n for n in notices[0] if n.updated >= since), key=lambda n: not n.departure)
-    return {"read": bool(notices[0]), "recent": recent, "failed": notices[1],
-            "leaving": sum(n.departure for n in recent)}
+    new, standing, other = split_notices(notices[0], now)
+    return {"headline": headline_for(notices[0], now), "rows": [*new, *standing, *other],
+            "failed": notices[1], "note": OFFICIAL_NOTE}
 
 
 def build_context(result: AnalysisResult, comparison: Comparison | None,
@@ -183,7 +182,7 @@ def build_context(result: AnalysisResult, comparison: Comparison | None,
     """Everything the template needs, as plain values."""
     series = trend_series(result)
     return {
-        "topic": ", ".join(result["keywords"]),
+        "topic": f"{result['keywords'][0]}: daily media brief",
         "as_of": now.strftime("%d %b %Y, %H:%M UTC"),
         "days": result["days"],
         "total": result["total"],

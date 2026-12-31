@@ -29,13 +29,30 @@ IAEA_NEWS = "https://www.iaea.org/feeds/topnews"
 COUNTRIES = ("Israel", "Iran", "Iraq", "Lebanon", "Jordan", "Kuwait", "Bahrain", "Qatar",
              "United Arab Emirates", "Saudi Arabia", "Oman")
 RECENT = timedelta(days=14)
-# The phrases the State Department and the Foreign Office use for a drawdown.
+# Phrases for staff or citizens leaving. The match is wide on purpose: a miss
+# here reads as "all quiet", while a false hit costs a reader one click. It also
+# fires on an order being lifted, so a hit means "read this", not "evacuation".
 DEPARTURE = re.compile(
-    r"order(?:ed|s)?\b[^.]{0,60}\bdepart|authoriz(?:ed|es)\b[^.]{0,60}\bdepart|"
-    r"depart(?:ure)? of non-?(?:emergency|essential)|"
-    r"\b(?:leave|depart) (?:now|immediately|while)|"
-    r"(?:staff|embassy)[^.]{0,40}(?:withdrawn|evacuated|temporarily closed)",
-    re.IGNORECASE)
+    r"\b(?:order|authori[sz]|direct|advis)\w*\b[^.]{0,160}\b(?:leave|depart(?:ure)?)\b"
+    r"|\bdeparture of (?:all )?non-?(?:emergency|essential)"
+    r"|\b(?:should|must|to) (?:leave|depart)\b[^.]{0,40}\b(?:now|immediately)\b"
+    r"|\b(?:leave|depart) (?:now|immediately|while)\b"
+    r"|\b(?:withdrawn|withdrew|evacuated)\b[^.]{0,60}\b(?:staff|dependants|personnel)"
+    r"|\b(?:staff|embassy)\b[^.]{0,40}\b(?:withdrawn|evacuated|temporarily closed)"
+    r"|\bembassy\b[^.]{0,60}\bsuspended operations", re.IGNORECASE)
+
+
+def departure_phrase(text: str) -> str:
+    """The sentence with departure language, or "" when there is none."""
+    # The dots in "U.S." would otherwise end the sentence in the wrong place.
+    text = re.sub(r"\bU\.\s?S\.", "US", text)
+    hit = DEPARTURE.search(text)
+    if not hit:
+        return ""
+    start = text.rfind(".", 0, hit.start()) + 1
+    end = text.find(".", hit.end())
+    return text[start:end + 1 if end >= 0 else len(text)].strip()
+
 
 Fetch = Callable[[str], http.Response]
 
@@ -47,7 +64,7 @@ class Notice:
     updated: str        # ISO timestamp, UTC
     text: str
     link: str
-    departure: bool     # the text speaks of staff or citizens leaving
+    departure: str      # the sentence about staff or citizens leaving, or ""
 
 
 def parse(issuer: str, body: bytes) -> list[Notice]:
@@ -59,7 +76,7 @@ def parse(issuer: str, body: bytes) -> list[Notice]:
         title = clean_text(e.get("title", "")).removesuffix(" travel advice")
         if stamp:
             out.append(Notice(issuer, title, stamp, text, e.get("link", ""),
-                              bool(DEPARTURE.search(text))))
+                              departure_phrase(text)))
     return out
 
 
@@ -94,27 +111,49 @@ def relevant(n: Notice) -> bool:
     return n.subject.startswith(COUNTRIES)
 
 
-def official_lines(notices: Sequence[Notice], failed: Sequence[str], now: datetime) -> list[str]:
-    """Markdown section: what changed in two weeks, departure language first."""
+def split_notices(notices: Sequence[Notice],
+                  now: datetime) -> tuple[list[Notice], list[Notice], list[Notice]]:
+    """New departure language, standing departure language, and other recent notices.
+
+    A standing order is listed whatever its age: it is still in force.
+    """
     since = (now - RECENT).astimezone(timezone.utc).isoformat()
     recent = [n for n in notices if n.updated >= since]
-    leaving = [n for n in recent if n.departure]
-    lines = ["## Official notices", "",
-             "Read at the source: US travel advisories, UK travel advice, IAEA news. A departure "
-             "order was public before both wars, and also before the January 2026 crisis.", ""]
-    if leaving:
-        lines.append(f"**Departure language in {len(leaving)} notice"
-                     f"{'s' if len(leaving) > 1 else ''} updated in the last 14 days:**")
-    elif notices:
-        lines.append("**No notice updated in the last 14 days speaks of staff or citizens "
-                     "leaving.**")
-    else:
-        lines.append("**No notice could be read on this run.**")
-    lines.append("")
-    if recent:
+    return ([n for n in recent if n.departure],
+            [n for n in notices if n.departure and n.updated < since],
+            [n for n in recent if not n.departure])
+
+
+def headline_for(notices: Sequence[Notice], now: datetime) -> str:
+    """One sentence that never says less than was read."""
+    new, standing, _ = split_notices(notices, now)
+    if not notices:
+        return "No notice could be read on this run."
+    first = (f"New departure language in the last 14 days: {', '.join(n.subject for n in new)}."
+             if new else "No new departure language in the last 14 days.")
+    if standing:
+        first += (" Still standing from before: "
+                  + ", ".join(f"{n.subject.split(' - ')[0]} ({n.updated[:10]})" for n in standing)
+                  + ".")
+    return first
+
+
+OFFICIAL_NOTE = (
+    "Read at the source: US travel advisories, UK travel advice, IAEA news. A hit means read it: "
+    "the wording can also describe an order being lifted. UK entries show that advice changed, "
+    "not what it now says.")
+
+
+def official_lines(notices: Sequence[Notice], failed: Sequence[str], now: datetime) -> list[str]:
+    """Markdown section: departure language first, then what else changed."""
+    new, standing, other = split_notices(notices, now)
+    lines = ["## Official notices", "", f"**{headline_for(notices, now)}**", "", OFFICIAL_NOTE, ""]
+    rows = [*new, *standing, *other]
+    if rows:
         lines += ["| Updated | Issuer | Notice | What it says |", "|---|---|---|---|"]
-        for n in sorted(recent, key=lambda n: not n.departure):
-            text = n.text if len(n.text) <= 160 else n.text[:157].rsplit(" ", 1)[0] + "..."
+        for n in rows:
+            text = n.departure or n.text
+            text = text if len(text) <= 240 else text[:237].rsplit(" ", 1)[0] + "..."
             lines.append(f"| {n.updated[:10]} | {n.issuer} | {md_link(n.subject, n.link)} | "
                          f"{md_cell(text) or '-'} |")
         lines.append("")

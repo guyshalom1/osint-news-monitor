@@ -26,7 +26,7 @@ from .warning import (
     onsets,
     readings,
 )
-from .watch_charts import make_record_chart, make_watch_chart
+from .watch_charts import make_record_chart, make_run_up_chart, make_watch_chart
 
 
 def score_row(name: str, series: dict[str, DayCounts], ledger: Sequence[LedgerEvent],
@@ -68,6 +68,7 @@ def backtest_report(history: Path, out: Path) -> str:
               for label, what, day, share, prep, gen in past_and_present(watch)[:-1]]
     out.mkdir(parents=True, exist_ok=True)
     make_record_chart(watch, openers, out / "record.png")
+    make_run_up_chart(watch, series, openers, out / "run_up.png")
     make_watch_chart(watch, series, openers, out / "strike_watch.png")
 
     path = out / "BACKTEST.md"

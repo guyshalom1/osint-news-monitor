@@ -8,7 +8,12 @@ from osint_monitor.analyzer import load_articles
 from osint_monitor.brief import official_context
 from osint_monitor.collector import connect, save
 from osint_monitor.http import FetchError, Response
-from osint_monitor.official import DEPARTURE, UK_ADVICE, US_ADVISORIES, collect_notices
+from osint_monitor.official import (
+    UK_ADVICE,
+    US_ADVISORIES,
+    collect_notices,
+    departure_phrase,
+)
 from osint_monitor.official import official_lines as lines_for
 from osint_monitor.regional import regional_lines, regional_summary
 
@@ -40,23 +45,38 @@ def fake_fetch(url):
 def test_departure_notice_leads_and_other_countries_are_left_out():
     notices, failed = collect_notices(fake_fetch)
     assert [n.subject.split(" - ")[0] for n in notices] == ["Qatar", "Israel", "Iraq"]
-    assert [n.departure for n in notices] == [False, True, False]
+    assert [bool(n.departure) for n in notices] == [False, True, False]
     assert len(failed) == 11                       # IAEA and ten of the UK pages
     text = "\n".join(lines_for(notices, failed, NOW))
-    assert "Departure language in 1 notice updated" in text
+    assert "New departure language in the last 14 days: Israel" in text
     assert text.index("Israel") < text.index("Qatar") and "Iraq -" not in text   # Oct is old
     context = official_context((notices, failed), NOW)
-    assert context["leaving"] == 1 and len(context["recent"]) == 2
+    assert [bool(n.departure) for n in context["rows"]] == [True, False]
+
+
+def test_standing_order_is_reported_whatever_its_age():
+    """The October 2026 order for Saudi Arabia was missed by the first version."""
+    notices, _ = collect_notices(fake_fetch)
+    later = NOW + timedelta(days=90)
+    text = "\n".join(lines_for(notices, [], later))
+    assert "No new departure language" in text
+    assert "Still standing from before: Israel (2026-12-29)" in text
 
 
 def test_a_run_that_read_nothing_does_not_say_all_is_quiet():
     def broken(url):
         raise FetchError("HTTP 503")
     text = "\n".join(lines_for(*collect_notices(broken), NOW))
-    assert "No notice could be read" in text and "speaks of" not in text
+    assert "No notice could be read" in text and "No new departure" not in text
 
 
 @pytest.mark.parametrize("text, expected", [
+    ("On October 23, 2026, the Department of State ordered non-emergency U.S. government "
+     "employees and U.S. government employee family members to leave Saudi Arabia due to "
+     "safety risks.", True),
+    ("the Department authorised the departure of non-essential staff", True),
+    ("The UK has withdrawn staff from Tehran", True),
+    ("The Embassy in Beirut has suspended operations", True),
     ("ordered the departure of non-emergency U.S. government personnel", True),
     ("U.S. citizens should depart now", True),
     ("The British Embassy in Tehran is temporarily closed", True),
@@ -64,7 +84,7 @@ def test_a_run_that_read_nothing_does_not_say_all_is_quiet():
     ("Update on demonstrations and access to Beirut airport", False),
 ])
 def test_departure_language(text, expected):
-    assert bool(DEPARTURE.search(text)) is expected
+    assert bool(departure_phrase(text)) is expected
 
 
 def article(i, source, title, hours, origin):
