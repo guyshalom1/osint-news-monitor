@@ -1,7 +1,7 @@
 # Is a third war with Iran being prepared?
 
 **Assessment as of 31 December 2026, 18:00 UTC. Review: 7 January 2027, or the day any signpost below appears.**
-Status: draft, awaiting review by Guy Shalom. Open sources only. The tool supplied the coverage data and the sign matrix; the judgment is not computed.
+Guy Shalom. Drafted with AI assistance, reviewed and approved by the author. Open sources only. The tool supplied the coverage data and the sign matrix; the judgment is not computed.
 
 ## Key judgment
 
