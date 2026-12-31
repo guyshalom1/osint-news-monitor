@@ -17,6 +17,7 @@ from .backtest import (
 )
 from .gdelt_events import DayCounts, load_series
 from .strike_watch import build_watch, past_and_present
+from .theaters import theater_table
 from .warning import (
     COMPONENTS,
     SECOND,
@@ -72,7 +73,8 @@ def backtest_report(history: Path, out: Path) -> str:
     make_watch_chart(watch, series, openers, out / "strike_watch.png")
 
     path = out / "BACKTEST.md"
-    for marker, lines in (("results", table), ("cases", cases)):
+    for marker, lines in (("results", table), ("cases", cases),
+                          ("theaters", theater_table(history / "theaters.csv.gz"))):
         if path.exists():
             text = path.read_text(encoding="utf-8")
             start, end = f"<!-- {marker}:start -->", f"<!-- {marker}:end -->"

@@ -5,7 +5,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. This repository shows the test, the false alarms, and what an analyst can still say.**
+**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. A third, narrower sign looked good on Iran and then failed on 9 openings elsewhere. My conclusion: following open media is not enough to know that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
 
 This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
@@ -26,8 +26,9 @@ Reports of evacuations and force movements did rise before both wars. They also 
 
 1. **The score chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms. Its AUC, the chance of ranking a pre-strike day above an ordinary one, was 0.46; a coin flip is 0.50.
 2. **Preparation reports failed the same test** (AUC 0.52).
-3. **Scheduled talks are no reassurance.** The three months with the most coverage of talks since 2018 came just before the two wars.
-4. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
+3. **Learning from the false alarms helped, but not enough.** A sign built by elimination, official staff leaving the region, cut 58 false alarms to 7 and still caught both wars. Applied unchanged to openings in Ukraine, Lebanon, Venezuela, Cuba, Pakistan, Yemen and Karabakh, it caught 1 of 9.
+4. **Scheduled talks are no reassurance.** The three months with the most coverage of talks since 2018 came just before the two wars.
+5. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
 
 **What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
 
@@ -222,6 +223,7 @@ osint_monitor/
   warning.py         the strike-watch reading: today against a peacetime baseline
   backtest.py        scoring against past strikes, with false alarms and exact intervals
   backtest_report.py writes docs/BACKTEST.md
+  theaters.py        the narrow sign, tested on wars outside Iran
   strike_watch.py    two wars and now: wording, record, append-only log
   watch_charts.py    its charts
   official.py        US and UK travel notices and IAEA news, read at the source
@@ -232,7 +234,7 @@ osint_monitor/
   models.py      typed shapes of the data passed between modules
   cli.py         command-line interface (osint-monitor)
 history/         daily series 2018 to 2026, sourced event ledger, indications matrix
-tests/           183 tests, no network: faked HTTP, a sample feed, a labeled sample
+tests/           188 tests, no network: faked HTTP, a sample feed, a labeled sample
 docs/            assessment, protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI
 ```

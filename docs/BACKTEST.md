@@ -4,7 +4,7 @@ Results of the backtest defined in [PROTOCOL.md](PROTOCOL.md). The rules, the ev
 
 ## Answer
 
-**No. Neither measure told wars from false alarms.**
+**Following open media is not enough to know that a war is about to open.** Three measures were tried. Two failed on Iran, and the third looked promising there and failed on other wars.
 
 **General coverage** (volume, tone and talks, the index chosen in advance) was no better than chance at telling the week before a strike from any other week: AUC 0.46, 1 of 9 strikes caught, 42 false alarms.
 
@@ -46,6 +46,35 @@ The honest use of the second measure is to tell an analyst when to look. Two war
 The 2026 war sits just below the alarm level (+2.9) in this table because it shows the last reading; the alarm rang earlier that week.
 
 "Preparation" and "General" are distances from a 90-day peacetime baseline, in robust standard deviations. Each row is the last reading that was public before the strike or the expected date.
+
+## A narrower sign, and why it is not a rule
+
+Two wars are too few to learn a warning from, so the third test started from the false alarms. Most of the 58 had nothing to do with a strike: evacuated Syrian towns, French companies leaving Iran, Iranian warships in Brazil, the evacuation of Kabul. Removing that noise left one narrow sign, **official staff out**: reports that a government moves diplomats, embassy staff or dependents out. Its alarm level was set only on days before June 2025. On the scored days it rang in 9 episodes instead of 60, before both wars and 7 other times.
+
+That looked like a finding. The protocol then required the same definition and the same rule to work on wars it was not built on, with failure set in advance at fewer than half.
+
+<!-- theaters:start -->
+| Theater | Opening | Rang in the week before | In the month before | Alarms, 2018 to 2026 |
+|---|---|---|---|---|
+| Iran | June 2025 | yes | yes | 10 |
+| Iran | February 2026 | yes | yes | 10 |
+| Ukraine | February 2022 | yes | yes | 8 |
+| Lebanon | September 2024 | no | yes | 12 |
+| Venezuela | January 2026 | no | no | 8 |
+| Cuba | December 2026 | no | no | 8 |
+| Pakistan | February 2019 | no | no | 4 |
+| Pakistan | May 2025 | no | no | 4 |
+| Yemen | January 2024 | no | no | 12 |
+| Yemen | March 2025 | no | no | 12 |
+| Azerbaijan and Armenia | September 2020 | no | no | 25 |
+| Taiwan | none | - | - | 8 |
+| South Korea | none | - | - | 8 |
+| Ethiopia | none | - | - | 8 |
+<!-- theaters:end -->
+
+**It failed: 1 of 9 openings outside Iran in the week before, 2 of 9 in the month before**, and the most prominent article behind the Lebanon alarm was about a diplomat urging calm. The one clear success is Ukraine, where embassies began to leave a month before the invasion. The sign is worth following on Iran. It is not a general rule, and its record on Iran is weaker evidence than it looked.
+
+One explanation, thought of after the result: the sign may measure fear of retaliation against Western diplomats rather than an intention to attack. It appeared where that was expected (Iran, Ukraine), not when the United States struck by surprise (Venezuela, Cuba) or when others fought each other. This has not been tested. Coverage of some theaters is thin, and the US embassy in Venezuela had been closed since 2019.
 
 ## All scores
 

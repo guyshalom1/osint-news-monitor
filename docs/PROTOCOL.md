@@ -89,7 +89,7 @@ Idea: before a strike, tone and volume may say nothing, while reports of *prepar
 
 Written after the first two results. The owner's idea: two wars are too few to learn a warning from, but 58 false alarms are not too few to learn noise from.
 
-**Step one, already seen when this was written.** Reading the 58 false alarms showed that most had nothing to do with a strike. A narrower sign was defined, **official staff out**: articles whose URL says that a government moves diplomats, embassy staff or dependents out, or closes a mission (`STAFF_OUT` in `osint_monitor/gdelt_events.py`). The alarm level is set only on days before the first war, as the level that rings at most once a year. On Iran it rang in 9 episodes instead of 60 and before both wars. The definition was written by someone who knew how both wars began, so on Iran alone this proves little.
+**Step one, already seen when this was written.** Reading the 58 false alarms showed that most had nothing to do with a strike. A narrower sign was defined, **official staff out**: articles whose URL says that a government moves diplomats, embassy staff or dependents out, or closes a mission (`staff_out` in `osint_monitor/theaters.py`). The alarm level is set only on days before the first war, as the level that rings at most once a year. On Iran it rang in 9 episodes instead of 60 and before both wars. The definition was written by someone who knew how both wars began, so on Iran alone this proves little.
 
 **Step two, fixed here before computing it.** The same definition and the same rule, unchanged, are applied to theaters it was not built on:
 
@@ -107,3 +107,5 @@ Written after the first two results. The owner's idea: two wars are too few to l
 For each theater: articles in which the country is an actor or a location; the share of them that match, as a 3-day mean; an alarm level that rings at most once a year on days before that theater's first opening (all days where there was none); a hit if a reading published in the 7 days before the opening is at that level. A 30-day window is reported as well. Theaters with under 20 articles a day on the median are reported as too thin.
 
 **What would count as failure:** hits in fewer than half of the openings outside Iran. Then the sign is a feature of how the two Iran wars began, not a general one, and the README says so.
+
+**Outcome:** 1 of 9 openings outside Iran in the 7-day window. The test failed. See [BACKTEST.md](BACKTEST.md).

@@ -34,7 +34,7 @@ Dates to watch: 3 January, new Congress. 12 January, Hegseth before the Senate A
 
 ## What the media measures add
 
-Little, and that is a finding. Reports of preparation are at the 9th percentile since 2018. General coverage is at the 89th, just under its alarm level. Neither measure has separated wars from false alarms ([BACKTEST.md](BACKTEST.md)). With US forces already deployed, a third war could open without a surge in such reports.
+Little, and that is a finding. Reports of preparation are at the 9th percentile since 2018. General coverage is at the 89th, just under its alarm level. Neither measure has separated wars from false alarms, and departures of official staff, which came before both wars with Iran, came before only 1 of 9 openings elsewhere ([BACKTEST.md](BACKTEST.md)). With US forces already deployed, a third war could open without a surge in such reports.
 
 ## Main gap and perspective
 
