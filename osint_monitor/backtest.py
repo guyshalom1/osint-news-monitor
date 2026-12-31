@@ -6,11 +6,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from math import comb
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 from .warning import LedgerEvent, Reading, campaigns
 
+Array = npt.NDArray[Any]
 HORIZON = timedelta(days=7)
 ALARM_BUDGET = 0.10
 EPISODE_GAP = timedelta(days=7)     # alarm days this close belong to one episode
@@ -35,7 +38,7 @@ def followed(reading: Reading, events: Sequence[LedgerEvent]) -> bool:
     return any(reading.stamp < e.start <= reading.stamp + HORIZON for e in events)
 
 
-def auc(scores: np.ndarray, labels: np.ndarray) -> float:
+def auc(scores: Array, labels: Array) -> float:
     """Chance that a random pre-strike day scores above a random other day."""
     order = np.argsort(scores, kind="stable")
     ranks = np.empty(len(scores))
@@ -54,7 +57,7 @@ class ShiftTest:
     needed: float     # the AUC that 95% of random placements stay under
 
 
-def shift_test(scores: np.ndarray, labels: np.ndarray) -> ShiftTest:
+def shift_test(scores: Array, labels: Array) -> ShiftTest:
     """AUC with a p-value from every circular shift of the onset labels.
 
     Coverage is autocorrelated, so neighboring days are not independent
@@ -146,7 +149,7 @@ def scored_days(readings: Mapping[date, Reading], ledger: Sequence[LedgerEvent],
 
 def arrays(readings: Mapping[date, Reading], days: Sequence[date],
            strikes: Sequence[LedgerEvent],
-           part: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+           part: str | None = None) -> tuple[Array, Array]:
     scores = [readings[d].parts[part] if part else readings[d].index for d in days]
     return np.array(scores), np.array([followed(readings[d], strikes) for d in days])
 
