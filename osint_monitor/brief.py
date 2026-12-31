@@ -23,9 +23,11 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from . import __version__
 from .assessment import CONFIDENCE_NOTE
 from .dedupe import tidy_title
+from .gdelt_events import headline
 from .models import AnalysisResult, Assessment, Comparison, SourceHealth
 from .report import countries_with_data, trend_series
 from .sources import COUNTRY
+from .strike_watch import LIMITS, SIGNS, Watch, bottom_line, past_and_present, record
 
 log = logging.getLogger(__name__)
 
@@ -138,10 +140,32 @@ def comparison_table(comp: Comparison | None) -> dict[str, Any] | None:
     return {"countries": countries, "rows": rows}
 
 
+def watch_context(watch: Watch | None, signs: Mapping[tuple[str, str], Mapping[str, str]] | None,
+                  out_dir: Path) -> dict[str, Any] | None:
+    """The strike-watch section: headline, table, signs grid and limits."""
+    if not watch:
+        return None
+    cases = {"S07": "June 2025 war", "S09": "2026 war", "N07": "Jan 2026, no strike",
+             "N11": "Aug 2026, no strike", "NOW": "31 Dec 2026, open"}
+    grid = [(label, [dict((signs or {}).get((case, sign), {})) for case in cases])
+            for sign, label in SIGNS.items()] if signs else []
+    return {
+        "bottom_line": bottom_line(watch), "record": record(watch), "limits": LIMITS,
+        "chart": data_uri(out_dir / "strike_watch.png"),
+        "rows": past_and_present(watch), "cases": list(cases.values()), "grid": grid,
+        "through": watch.preparation.day.isoformat(),
+        "general_pct": watch.general_pct, "preparation_pct": watch.preparation_pct,
+        "articles": [(headline(u), u) for u in watch.articles],
+    }
+
+
 def build_context(result: AnalysisResult, comparison: Comparison | None,
                   assessment: Assessment, now: datetime, out_dir: Path,
                   health: Mapping[str, Any] | None = None,
-                  backfill: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                  backfill: Mapping[str, Any] | None = None,
+                  watch: Watch | None = None,
+                  signs: Mapping[tuple[str, str], Mapping[str, str]] | None = None,
+                  ) -> dict[str, Any]:
     """Everything the template needs, as plain values."""
     series = trend_series(result)
     return {
@@ -153,7 +177,8 @@ def build_context(result: AnalysisResult, comparison: Comparison | None,
         "outlets": len(result["by_source"]),
         "scope": assessment.get("scope", ""),
         "hours": assessment["hours"],
-        "bluf": bluf(result, assessment),
+        "bluf": ([bottom_line(watch)] if watch else []) + bluf(result, assessment),
+        "watch": watch_context(watch, signs, out_dir),
         "judgments": assessment["judgments"],
         "new_stories": assessment["new_stories"],
         "rising": assessment["rising"],
@@ -194,12 +219,13 @@ def make_brief(result: AnalysisResult, comparison: Comparison | None,
                assessment: Assessment, out_dir: str | Path, now: datetime,
                health: Mapping[str, Any] | None = None,
                backfill: Mapping[str, Any] | None = None,
-               pdf: bool = False) -> Path:
+               pdf: bool = False, watch: Watch | None = None,
+               signs: Mapping[tuple[str, str], Mapping[str, str]] | None = None) -> Path:
     """Write brief.html (and brief.pdf) into out_dir. Call after make_report,
     which draws the charts this embeds. Returns the HTML path."""
     out_dir = Path(out_dir)
     html = render_html(build_context(result, comparison, assessment, now, out_dir,
-                                     health, backfill))
+                                     health, backfill, watch, signs))
     path = out_dir / "brief.html"
     path.write_text(html, encoding="utf-8")
     if pdf:

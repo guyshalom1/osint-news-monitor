@@ -16,10 +16,18 @@ ALARM_BUDGET = 0.10
 EPISODE_GAP = timedelta(days=7)     # alarm days this close belong to one episode
 
 
-def at_risk(readings: Mapping[date, Reading], wars: Sequence[tuple[date, date]]) -> list[date]:
-    """Days on which an onset could follow: outside campaigns and the week after one."""
+def at_risk(readings: Mapping[date, Reading], ledger: Sequence[LedgerEvent]) -> list[date]:
+    """Days on which an onset could follow: outside campaigns and the week after one.
+
+    A reading published on the morning of an onset is kept when the strike came
+    later that day: it was already known.
+    """
+    starts = {span: min(e.start for e in ledger
+                        if e.type == "strike" and e.start.date() == span[0])
+              for span in campaigns(ledger)}
     return [d for d in sorted(readings)
-            if not any(start <= readings[d].stamp.date() <= end + HORIZON for start, end in wars)]
+            if not any(starts[span] <= readings[d].stamp
+                       and readings[d].stamp.date() <= span[1] + HORIZON for span in starts)]
 
 
 def followed(reading: Reading, events: Sequence[LedgerEvent]) -> bool:
@@ -133,7 +141,7 @@ def scored_days(readings: Mapping[date, Reading], ledger: Sequence[LedgerEvent],
         first, last = day + timedelta(days=1), day + timedelta(days=1) + HORIZON
         return not (first <= DISPUTED[1] and last >= DISPUTED[0]
                     or followed(readings[day], unclear))
-    return [d for d in at_risk(readings, campaigns(ledger)) if d <= LAST_SCORED and clean(d)]
+    return [d for d in at_risk(readings, ledger) if d <= LAST_SCORED and clean(d)]
 
 
 def arrays(readings: Mapping[date, Reading], days: Sequence[date],

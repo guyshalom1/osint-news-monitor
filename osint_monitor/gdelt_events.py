@@ -18,6 +18,7 @@ import logging
 import re
 import urllib.request
 import zipfile
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from datetime import date, timedelta
 from pathlib import Path
@@ -105,7 +106,7 @@ def count_day(day: str, events: Iterable[Event], events_all: int) -> DayCounts:
         n += 1
         urls["iran"].add(e.url)
         tone[e.url] = e.tone     # tone belongs to the article, so it repeats per event
-        if PREPARATION.search(e.url.partition("//")[2].partition("/")[2]):
+        if reports_preparation(e.url):
             urls["preparation"].add(e.url)
         pair, root = {e.actor1, e.actor2}, e.code[:2]
         coercive = root in COERCION and not e.code.startswith(SANCTIONS)
@@ -124,8 +125,35 @@ def count_day(day: str, events: Iterable[Event], events_all: int) -> DayCounts:
                      len(urls["preparation"]), round(mean_tone, 4))
 
 
-def read_file(day: str, body: bytes) -> DayCounts:
-    """Counts from the raw zip of one day."""
+def reports_preparation(url: str) -> bool:
+    """True if the path of an article's URL mentions one of the PREPARATION words."""
+    return bool(PREPARATION.search(url.partition("//")[2].partition("/")[2]))
+
+
+def headline(url: str) -> str:
+    """A readable headline from an article URL: its longest path segment."""
+    path = url.partition("//")[2].partition("/")[2].partition("?")[0]
+    words = re.sub(r"\.\w{2,5}$", "", max(path.split("/"), key=len, default=""))
+    words = " ".join(w for w in re.split(r"[-_+]", words)
+                     if not re.fullmatch(r"\d{3,}|[0-9a-f]{8,}", w))
+    return words[:1].upper() + words[1:]
+
+
+def preparation_articles(events: Iterable[Event], limit: int = 8) -> list[str]:
+    """URLs of the day's preparation articles, one per headline, busiest first.
+
+    GDELT codes a widely covered article into more events, so the number of
+    rows is a rough measure of weight.
+    """
+    weight = Counter(e.url for e in events if reports_preparation(e.url))
+    chosen: dict[str, str] = {}
+    for url, _ in weight.most_common():
+        chosen.setdefault(" ".join(headline(url).lower().split()[:6]), url)
+    return list(chosen.values())[:limit]
+
+
+def read_events(body: bytes) -> tuple[list[Event], int]:
+    """Iran events in the raw zip of one day, and the number of events on any topic."""
     total = 0
     events = []
     with zipfile.ZipFile(io.BytesIO(body)) as archive, \
@@ -134,7 +162,12 @@ def read_file(day: str, body: bytes) -> DayCounts:
             total += 1
             if event:
                 events.append(event)
-    return count_day(day, events, total)
+    return events, total
+
+
+def read_file(day: str, body: bytes) -> DayCounts:
+    """Counts from the raw zip of one day."""
+    return count_day(day, *read_events(body))
 
 
 def load_series(path: str | Path) -> dict[str, DayCounts]:
@@ -156,11 +189,13 @@ def save_series(path: str | Path, series: dict[str, DayCounts]) -> None:
 
 
 def update_series(series: dict[str, DayCounts], through: date, max_days: int = 45,
-                  opener: http.Opener = urllib.request.urlopen) -> list[str]:
+                  opener: http.Opener = urllib.request.urlopen,
+                  articles: dict[str, list[str]] | None = None) -> list[str]:
     """Fetch the days missing between the end of the series and `through`.
 
     A day's file appears the next morning, so a missing newest day is normal
-    and is retried on the next run. Returns the days added.
+    and is retried on the next run. Returns the days added. If `articles` is
+    given, it receives each new day's preparation articles.
     """
     added = []
     day = date.fromisoformat(max(series)) + timedelta(days=1) if series else through
@@ -170,7 +205,10 @@ def update_series(series: dict[str, DayCounts], through: date, max_days: int = 4
         try:
             reply = http.fetch(FILE_URL.format(day=day.strftime("%Y%m%d")), timeout=120,
                                opener=opener)
-            series[iso] = read_file(iso, reply.body)
+            events, total = read_events(reply.body)
+            series[iso] = count_day(iso, events, total)
+            if articles is not None:
+                articles[iso] = preparation_articles(events)
             added.append(iso)
             log.info("GDELT events %s: %d articles on Iran", iso, series[iso].iran)
         except (http.FetchError, zipfile.BadZipFile) as err:

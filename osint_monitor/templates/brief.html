@@ -36,6 +36,10 @@
   .basis { margin: 3px 0 0; color: #3a3a38; }
   .caveat { margin: 3px 0 0; color: #6b6a64; font-size: 14px; }
   .caveat::before { content: "Caveat: "; font-weight: 600; }
+  .watch { border-left-color: #c0392b; background: #fdf7f6; }
+  table.grid td.present { background: #fbeae7; } table.grid td.absent { background: #eef4fb; }
+  table.grid td, table.grid th { padding-left: 6px; }
+  ul.limits { margin-top: 12px; font-size: 13.5px; color: #55544f; }
   ul { margin: 0; padding-left: 20px; }
   li { margin-bottom: 4px; }
   img { width: 100%; height: auto; margin: 6px 0 2px; }
@@ -71,6 +75,31 @@
   <p>{{ line }}</p>
   {% endfor %}
 </div>
+
+{% if watch %}
+<h2>Strike watch: is a third war with Iran being prepared?</h2>
+{% if watch.chart %}
+<img src="{{ watch.chart }}" alt="Preparation reports before two wars and now">
+{% endif %}
+<p class="note">{{ watch.record }}</p>
+{% if watch.grid %}
+<table class="grid">
+  <tr><th>Publicly visible before the date</th>{% for c in watch.cases %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for label, cells in watch.grid %}
+  <tr><td>{{ label }}</td>{% for c in cells %}<td class="{{ c.status }}">
+    {%- if c.status == "present" %}{% if c.source_url|safe_url %}<a href="{{ c.source_url|safe_url }}" title="{{ c.what }}" rel="noopener noreferrer">yes</a>{% else %}yes{% endif %}{% if c.lead_days not in ("", None) %} <span class="meta">{{ c.lead_days }}d</span>{% endif %}
+    {%- elif c.status == "absent" %}no{% else %}<span class="meta">not found</span>{% endif -%}
+  </td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+<p class="note">Compiled by hand on 31 December 2026 from published sources. Each &ldquo;yes&rdquo; links to its source; the number is days between publication and the date. &ldquo;Not found&rdquo; is not &ldquo;no&rdquo;.</p>
+{% endif %}
+<ul class="limits">
+  {% for x in watch.limits %}
+  <li>{{ x }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
 
 <h2>Key judgments</h2>
 <ol class="judgments">

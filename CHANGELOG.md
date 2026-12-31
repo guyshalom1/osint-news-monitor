@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-12-31)
+
+The question changed from "how is Iran covered?" to "does coverage warn of a war?".
+
+- **Backtest** of US and Israeli strikes on Iran since 2018, on GDELT's daily event files: protocol, ledger (38 strikes, 17 near misses, two sources each) and scored days committed before the scores. Results in [docs/BACKTEST.md](docs/BACKTEST.md): the pre-set index failed, a second measure rose before both wars and in 58 other episodes.
+- **Strike watch** in the report and the brief: today against the run-up to both wars and to crises that were called off, the track record, a sourced matrix of visible signs, and what the measure cannot tell.
+- **Forward log** on the `readings` branch: one commit per reading, never rewritten.
+- `osint-monitor backtest`, and `report --history --log`.
+- The brief's bottom line opens with the strike watch.
+
 ## 1.0.0 (2026-11-11)
 
 Based on a full audit of the earlier code against live data: [docs/AUDIT.md](docs/AUDIT.md).

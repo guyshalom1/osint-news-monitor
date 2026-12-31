@@ -52,6 +52,18 @@ jobs:
             # First run after the move: start from the copy still on main.
             cp -r data reports _data/
           fi
+          # The daily GDELT series grows on the data branch. The event ledger
+          # and the indications matrix are edited by people, so main decides.
+          mkdir -p _data/history
+          [ -f _data/history/iran_daily.csv ] || cp history/iran_daily.csv _data/history/
+          cp history/events.csv history/indications.csv _data/history/
+
+      - name: Load the forward log
+        run: |
+          mkdir -p _log
+          if git fetch --depth 1 origin readings; then
+            git archive FETCH_HEAD | tar -x -C _log
+          fi
 
       - name: Collect articles
         run: osint-monitor --db "$DB" collect
@@ -66,7 +78,8 @@ jobs:
 
       - name: Build report and brief
         run: |
-          osint-monitor --db "$DB" report --keywords $KEYWORDS --days 7 --out _data/reports/latest --pdf
+          osint-monitor --db "$DB" report --keywords $KEYWORDS --days 7 --out _data/reports/latest --pdf \
+            --history _data/history --log _log/strike_watch.csv
           # Keep one dated text copy a day, so past assessments can be checked against events.
           mkdir -p _data/reports/archive
           grep -v '^!\[' _data/reports/latest/report.md > "_data/reports/archive/$(date -u +%F).md"
@@ -91,6 +104,24 @@ jobs:
           git add -A
           commit=$(git commit-tree "$(git write-tree)" -m "Data and report $(date -u +'%Y-%m-%d %H:%M UTC')")
           git push --force origin "$commit:refs/heads/data"
+
+      # Every strike-watch reading is committed on top of the last one and the
+      # branch is never force-pushed: git itself shows what was said, and when.
+      - name: Append to the forward log
+        run: |
+          [ -f _log/strike_watch.csv ] || exit 0
+          export GIT_WORK_TREE="$PWD/_log" GIT_INDEX_FILE="$PWD/.git/log-index"
+          export GIT_AUTHOR_NAME="osint-monitor-bot" GIT_AUTHOR_EMAIL="actions@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          parent=""
+          if git fetch origin readings; then parent=$(git rev-parse FETCH_HEAD); fi
+          git add -A
+          tree=$(git write-tree)
+          if [ -n "$parent" ] && [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then
+            echo "No new reading."; exit 0
+          fi
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Strike-watch reading $(date -u +'%Y-%m-%d %H:%M UTC')")
+          git push origin "$commit:refs/heads/readings"
 
       - name: "One-time cleanup: remove the old data files from main"
         if: hashFiles('data/articles.db') != ''

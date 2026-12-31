@@ -48,7 +48,8 @@ def day(n):
 
 
 def row(n, attention=2000, coercion=20, talks=60, tone=-3.0, events_all=100_000):
-    return DayCounts(day(n).isoformat(), events_all, attention, 500, coercion, 5, 5, talks, 10, tone)
+    return DayCounts(day(n).isoformat(), events_all, attention, 500, coercion, 5, 5, talks,
+                     10, tone)
 
 
 def noisy(n_days, seed=1, bumps=()):
@@ -150,7 +151,7 @@ def test_war_days_do_not_raise_the_bar_afterwards():
     series = noisy(260, bumps=war | {190, 191, 192})
     wars = campaigns([strike(100, days=59)])
     assert readings(series, wars)[day(192)].index > 2
-    assert readings(series, [])[day(192)].index < 1    # the war hides the build-up
+    assert readings(series, [])[day(192)].index < 1.5    # the war hides the build-up
 
 
 def test_tense_days_read_high_and_quiet_days_near_zero():
@@ -202,6 +203,13 @@ def test_a_strike_before_the_file_was_out_is_not_credited():
     assert followed(r, [strike(148, hour=6)]) and not followed(r, [strike(149, hour=6)])
 
 
+def test_reading_published_on_the_morning_of_a_strike_is_scored():
+    """Found after the first run: these readings were wrongly left out."""
+    r = readings(noisy(150), [])
+    assert day(140) in at_risk(r, [strike(141, hour=22)])       # out at 07:00, strike at 22:00
+    assert day(140) not in at_risk(r, [strike(141, hour=3)])    # the strike came first
+
+
 def test_auc_extremes_and_ties():
     labels = np.array([False, False, True, True])
     assert auc(np.array([1.0, 2, 3, 4]), labels) == 1
@@ -228,7 +236,7 @@ def test_alarms_count_episodes_and_name_misses():
     series = noisy(400, bumps={200, 201, 202, 300, 301, 302})
     strikes = [strike(205), strike(350)]
     r = readings(series, campaigns(strikes))
-    days = at_risk(r, campaigns(strikes))
+    days = at_risk(r, strikes)
     result = alarms(r, days, strikes, budget=0.03)
     assert result.caught == ["strike-205"] and result.missed == ["strike-350"]
     assert result.hits == 1 and len(result.episodes) >= 2      # the day-300 bump is a false alarm

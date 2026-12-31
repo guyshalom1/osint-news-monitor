@@ -5,6 +5,7 @@ Usage:
     osint-monitor backfill --keywords Iran Iranian Tehran --days 7
     osint-monitor report --keywords Iran Iranian Tehran --days 7
     osint-monitor prune --keep-days 180
+    osint-monitor backtest
     osint-monitor check
     osint-monitor evaluate
 
@@ -17,19 +18,25 @@ import argparse
 import json
 import logging
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from . import __version__, entities, evaluate
 from .analyzer import analyze, compare_countries
 from .assessment import build_assessment
+from .backtest import ROUND_OPENERS
+from .backtest_report import backtest_report
 from .brief import make_brief
 from .collector import collect, connect, prune
 from .gdelt import backfill
+from .gdelt_events import load_series, save_series, update_series
 from .http import Robots
 from .report import make_report, update_readme
 from .sources import SOURCES
+from .strike_watch import Watch, append_log, build_watch, load_signs, watch_lines
+from .warning import load_ledger, onsets
+from .watch_charts import make_watch_chart
 
 log = logging.getLogger("osint_monitor")
 
@@ -56,10 +63,17 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--ner", choices=["auto", "spacy", "regex"], default="auto",
                      help="name extraction: spaCy model, regex fallback, or auto-detect")
     rep.add_argument("--pdf", action="store_true", help="also write brief.pdf (needs WeasyPrint)")
+    rep.add_argument("--history", help="folder with the GDELT daily series and the event "
+                                       "ledger: adds the strike watch")
+    rep.add_argument("--log", help="CSV file to append the strike-watch reading to")
     rep.add_argument("--readme", help="README file whose assessment block to refresh")
 
     pr = sub.add_parser("prune", help="delete articles older than the retention window")
     pr.add_argument("--keep-days", type=int, default=180)
+
+    bt = sub.add_parser("backtest", help="score the strike watch against past strikes")
+    bt.add_argument("--history", default="history")
+    bt.add_argument("--out", default="docs")
 
     sub.add_parser("check", help="verify the database is intact and not empty")
 
@@ -82,6 +96,29 @@ def read_status(path: Path) -> dict[str, Any] | None:
         return None
 
 
+def strike_watch(history: Path, out: Path, now: datetime) -> Watch | None:
+    """Bring the daily series up to date, build the watch and draw its chart.
+
+    A failure here must not cost the reader the daily report, so it is logged
+    and the section is left out.
+    """
+    try:
+        series = load_series(history / "iran_daily.csv")
+        ledger = load_ledger(history / "events.csv")
+        articles: dict[str, list[str]] = {}
+        added = update_series(series, (now - timedelta(days=1)).date(), articles=articles)
+        if added:
+            save_series(history / "iran_daily.csv", series)
+        watch = build_watch(series, ledger, articles.get(max(series), []))
+        out.mkdir(parents=True, exist_ok=True)
+        openers = [e for e in onsets(ledger) if e.id in ROUND_OPENERS]
+        make_watch_chart(watch, series, openers, out / "strike_watch.png")
+        return watch
+    except (OSError, ValueError, KeyError) as err:
+        log.error("strike watch left out: %s", err)
+        return None
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     level = logging.DEBUG if args.verbose else logging.WARNING if args.quiet else logging.INFO
@@ -91,6 +128,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         logging.getLogger(noisy).setLevel(logging.WARNING)
     if args.command == "evaluate":
         print(evaluate.report(evaluate.load_sample(args.sample)))
+        return 0
+    if args.command == "backtest":
+        print(backtest_report(Path(args.history), Path(args.out)))
         return 0
     conn = connect(args.db)
     data_dir = Path(args.db).parent
@@ -127,13 +167,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = analyze(conn, args.keywords, args.days, now=now)
         comparison = compare_countries(conn, args.keywords, args.days, now=now)
         assessment = build_assessment(result, comparison, now)
-        path = make_report(result, args.out, comparison, assessment, now=now)
+        watch = strike_watch(Path(args.history), Path(args.out), now) if args.history else None
+        path = make_report(result, args.out, comparison, assessment, now=now,
+                           extra=watch_lines(watch) if watch else ())
+        if watch and args.log and append_log(args.log, watch, now, __version__):
+            log.info("logged the reading for %s", watch.preparation.day)
         log.info("%d matching articles. Report: %s", result["total"], path)
         if result["total"]:
             brief = make_brief(result, comparison, assessment, args.out, now,
                                health=read_status(data_dir / "source_status.json"),
                                backfill=read_status(data_dir / "backfill_status.json"),
-                               pdf=args.pdf)
+                               pdf=args.pdf, watch=watch,
+                               signs=load_signs(Path(args.history) / "indications.csv")
+                               if watch else None)
             log.info("Brief: %s", brief)
         if args.readme and result["total"]:
             stamp = now.strftime("%Y-%m-%d %H:%M UTC")

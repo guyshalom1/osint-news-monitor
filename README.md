@@ -5,10 +5,31 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A Python tool that tracks how a topic is covered across open news sources and writes a daily analytic brief about it: bottom line first, key judgments with confidence levels, what changed in the last 24 hours, and the caveats about the sources. It collects from 19 public RSS feeds in four country groups, backfills history from GDELT, and runs unattended every 6 hours on GitHub Actions.
+**Can open news coverage warn of a war with Iran? I tested it on every US and Israeli strike since 2023, two of which opened wars. General coverage could not. Reports of preparation rose before both wars, and also in 58 episodes that led to none.**
 
-Built as a personal project to automate a task I do manually as a delegate intern at Israel's Permanent Mission to the UN: following how an issue develops across sources before a meeting.
+This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
+Built by a delegate intern at Israel's Permanent Mission to the UN, to automate a task done by hand: following how an issue develops across sources before a meeting.
+
+## Strike watch
+
+![Before two wars and now](docs/strike_watch.png)
+
+*Snapshot of 30 December 2026. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/strike_watch.png), rebuilt daily.*
+
+| | Before the June 2025 war | Before the 2026 war | Crises called off (2019, 2020, Jan 2026) |
+|---|---|---|---|
+| Reports of evacuations, airspace closures, force movements | Jumped, 1 day ahead | High for 2 weeks | High |
+| General coverage: volume, tone, few talks | Ordinary | Ordinary, with record talk of talks | Alarmed |
+
+What the backtest found, in the order it matters:
+
+1. **General coverage is not a warning.** The index chosen in advance caught 1 of 9 strikes, with 42 false alarms (AUC 0.46, where 0.50 is a coin flip).
+2. **Both wars opened behind diplomacy.** The three months with the highest share of coverage on talks since 2018 are February 2026, April 2025 and May 2025. The loud crises were the ones called off.
+3. **Reports of preparation rang before both wars,** and in 58 other episodes. That makes them a reason to look, not a forecast.
+4. **It cannot say when a third war would open.** Two cases give no percentage and no date. US forces are also already in the region, so the next one may leave less to report.
+
+The question, the rules, the event list and the scored days were committed before the scores. Full results, corrections and limits: [docs/BACKTEST.md](docs/BACKTEST.md). Rules: [docs/PROTOCOL.md](docs/PROTOCOL.md). Every live reading is appended to a [log that is never rewritten](https://github.com/guyshalom1/osint-news-monitor/tree/readings), which is the only test that is not hindsight.
 
 ## The brief
 
@@ -16,7 +37,7 @@ Every run writes a self-contained HTML brief, a PDF of it, and a Markdown report
 
 <p align="center"><img src="docs/brief.png" width="760" alt="The daily brief: bottom line, key judgments with confidence levels, what changed, coverage chart"></p>
 
-The screenshot is the brief of 11 November 2026. The charts below are live.
+The screenshot is the brief of 31 December 2026. The charts below are live.
 
 ![Coverage per day](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/coverage.png)
 
@@ -29,6 +50,7 @@ flowchart LR
     subgraph Sources
         RSS["19 RSS feeds<br/>Israel, US, Iran, international"]
         GDELT["GDELT DOC API<br/>past days, headlines only"]
+        FILES["GDELT daily event files<br/>2018 to yesterday"]
     end
     subgraph Collect
         HTTP["http.py<br/>User-Agent, robots.txt,<br/>timeouts, retries"]
@@ -45,6 +67,16 @@ flowchart LR
         REP["report.py<br/>Markdown + charts"]
         BRF["brief.py<br/>HTML + PDF"]
     end
+    subgraph Watch["Strike watch"]
+        EV["gdelt_events.py<br/>daily counts"]
+        WARN["warning.py<br/>reading against peacetime"]
+        BT["backtest.py<br/>frozen ledger, false alarms"]
+        SW["strike_watch.py<br/>two wars and now"]
+    end
+    FILES --> EV --> WARN --> SW
+    WARN --> BT --> SW
+    SW --> REP
+    SW --> LOG["readings branch<br/>append-only log"]
     RSS --> HTTP --> COL
     GDELT --> COL
     COL --> DB --> DED --> ANA --> ASM
@@ -106,6 +138,7 @@ make install     # package, dev tools, spaCy model, PDF support
 make check       # lint, type check, tests (no network needed)
 make run         # collect now, write output/brief.html and output/report.md
 make evaluate    # score name extraction and the tone lists on the labeled sample
+make backtest    # reproduce docs/BACKTEST.md from history/
 ```
 
 Or step by step:
@@ -120,7 +153,7 @@ osint-monitor --db data/articles.db collect
 osint-monitor --db data/articles.db backfill --keywords Iran Iranian Tehran --days 7
 
 # write the brief, the report and the charts
-osint-monitor --db data/articles.db report --keywords Iran Iranian Tehran --days 7 --out output --pdf
+osint-monitor --db data/articles.db report --keywords Iran Iranian Tehran --days 7 --out output --pdf --history history
 ```
 
 Both extras are optional. Without `nlp` the names come from the regex fallback, and without `pdf` the brief is HTML only (it prints cleanly from a browser). Any topic works: `--keywords Hezbollah Lebanon`.
@@ -170,17 +203,24 @@ osint_monitor/
   entities.py    names and places: spaCy NER with a regex fallback
   analyzer.py    keyword filter, fixed panel, daily counts, spikes, country comparison
   assessment.py  key judgments, noise tests, confidence, what changed in 24 hours
+  gdelt_events.py    daily Iran counts from the GDELT event files, 2018 to now
+  warning.py         the strike-watch reading: today against a peacetime baseline
+  backtest.py        scoring against past strikes, with false alarms and exact intervals
+  backtest_report.py writes docs/BACKTEST.md
+  strike_watch.py    two wars and now: wording, record, append-only log
+  watch_charts.py    its charts
   report.py      Markdown report and charts
   brief.py       HTML and PDF brief (templates/brief.html)
   evaluate.py    scores the heuristics against hand-labeled articles
   models.py      typed shapes of the data passed between modules
   cli.py         command-line interface (osint-monitor)
-tests/           135 tests, no network: faked HTTP, a sample feed, a labeled sample
-docs/            audit of the first version, screenshot
+history/         daily series 2018 to 2026, sourced event ledger, indications matrix
+tests/           170 tests, no network: faked HTTP, a sample feed, a labeled sample
+docs/            protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI
 ```
 
-The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELOG.md](CHANGELOG.md) for what changed in 1.0 and why.
+The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELOG.md](CHANGELOG.md) for what changed and why.
 
 ## Possible next steps
 

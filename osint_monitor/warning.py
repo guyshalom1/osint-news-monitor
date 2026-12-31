@@ -82,6 +82,12 @@ def campaigns(ledger: Sequence[LedgerEvent],
     return spans
 
 
+def published(day: date) -> datetime:
+    """When the event file for a day is out: the next morning."""
+    return datetime(day.year, day.month, day.day, PUBLISHED_HOUR,
+                    tzinfo=timezone.utc) + timedelta(days=1)
+
+
 # --- the reading ------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -90,12 +96,12 @@ class Reading:
     index: float
     parts: dict[str, float]         # z-score of each component
     raw: dict[str, float]           # the 3-day means behind them
+    baseline: tuple[date, date]     # first and last day it was compared with
 
     @property
     def stamp(self) -> datetime:
         """The moment this reading could first have been known."""
-        return datetime(self.day.year, self.day.month, self.day.day, PUBLISHED_HOUR,
-                        tzinfo=timezone.utc) + timedelta(days=1)
+        return published(self.day)
 
 
 def valid_days(series: Mapping[str, DayCounts]) -> dict[date, DayCounts]:
@@ -152,16 +158,18 @@ def readings(series: Mapping[str, DayCounts], wars: Sequence[tuple[date, date]],
     out = {}
     order = sorted(smooth)
     for i, day in enumerate(order):
-        base = []
+        base: list[date] = []
         for past in reversed(order[:i]):
             if day - past > timedelta(days=BASELINE_LAG) and peacetime(past, day):
-                base.append(smooth[past])
+                base.append(past)
                 if len(base) == BASELINE_DAYS:
                     break
         if len(base) < BASELINE_MIN:
             continue
-        parts = {k: robust_z(smooth[day][k], [b[k] for b in base]) for k in components}
-        out[day] = Reading(day, mean(parts.values()), parts, smooth[day])
+        parts = {k: robust_z(smooth[day][k], [smooth[b][k] for b in base])
+                 for k in components}
+        out[day] = Reading(day, mean(parts.values()), parts, smooth[day],
+                           (base[-1], base[0]))
     return out
 
 
