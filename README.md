@@ -247,11 +247,17 @@ The code is fully type-annotated and checked with `mypy --strict`. See [CHANGELO
 
 Design, code and source research were done with AI assistance (Claude), including AI-simulated reviewers. One, in the role of a veteran warning analyst, attacked the design before the results and the claims after them. It changed the baseline, the scored period and the headline claim, and it caught a departure order the tool had missed. The commit history shows the order.
 
-## Possible next steps
+## Open questions
 
-- A larger labeled sample with a second annotator, and a held-out set
-- Story grouping on sentence embeddings instead of headline words
-- Alerts on spikes (failed runs already open a GitHub issue)
+Each came out of a result here and can be tested in the same way: rules first, then scores.
+
+1. **Do diplomatic departures measure fear of retaliation, not intent to attack?** They came before the wars with Iran and in Ukraine, where Western missions expected to be in danger, and not before US surprise strikes on Venezuela and Cuba. *Test:* classify a new list of openings by whether Western missions were exposed, before looking at coverage.
+2. **Is the pattern departures together with active talks?** Coverage of talks was unusually high before both wars with Iran, and lower in the false alarms checked. *Test:* fix the combined rule now and score it only on future events and other theaters.
+3. **Does news add anything to prediction markets?** *Test:* compare the date each first moved, on archived market prices, and whether coverage still adds information once the price is known.
+4. **Do local-language media move first?** *Test:* after a year of Hebrew, Arabic and Persian collection, compare the timing of the same story across languages.
+5. **What do called-off strikes have in common?** The ledger holds 17 near misses. *Test:* compare who called each one off, after what, and what was public that day.
+
+Smaller improvements: a second person labeling the samples, and story grouping by meaning instead of shared headline words.
 
 ## License
 
