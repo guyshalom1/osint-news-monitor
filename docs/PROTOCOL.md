@@ -84,3 +84,26 @@ Its target is defined now, because low-level strikes may be going on unannounced
 The index above was scored once and failed (`docs/BACKTEST.md`). This section was written after that and before the new measure was computed, so it is **exploratory**: the same events are used twice, and a good result here would be a hypothesis for the forward log, not a finding.
 
 Idea: before a strike, tone and volume may say nothing, while reports of *preparation* do. The measure is the share of Iran articles whose URL text mentions a drawdown (evacuation, embassy departures, travel warnings), airspace (closures, suspended flights) or force movement (carriers, bombers, refueling tankers, THAAD and Patriot deployments, troop buildup). The word list is `PREPARATION` in `osint_monitor/gdelt_events.py`. It follows the rows of the indications matrix, was written in one pass, and is not tuned. English-language URLs only. Same baseline, same scored days, same tests, same failure rule.
+
+## Third test: elimination, and other wars
+
+Written after the first two results. The owner's idea: two wars are too few to learn a warning from, but 58 false alarms are not too few to learn noise from.
+
+**Step one, already seen when this was written.** Reading the 58 false alarms showed that most had nothing to do with a strike. A narrower sign was defined, **official staff out**: articles whose URL says that a government moves diplomats, embassy staff or dependents out, or closes a mission (`STAFF_OUT` in `osint_monitor/gdelt_events.py`). The alarm level is set only on days before the first war, as the level that rings at most once a year. On Iran it rang in 9 episodes instead of 60 and before both wars. The definition was written by someone who knew how both wars began, so on Iran alone this proves little.
+
+**Step two, fixed here before computing it.** The same definition and the same rule, unchanged, are applied to theaters it was not built on:
+
+| Theater | Opening scored |
+|---|---|
+| Ukraine | 24 February 2022, Russian invasion |
+| Venezuela | 3 January 2026, US strikes and capture of Maduro |
+| Lebanon | 23 September 2024, Israeli air campaign |
+| Azerbaijan and Armenia | 27 September 2020, second Karabakh war |
+| Pakistan | 26 February 2019, Indian air strike; 7 May 2025, Indian strikes |
+| Yemen | 11 January 2024, US and UK strikes; 15 March 2025, US campaign |
+| Cuba | first US strikes of December 2026 |
+| Taiwan, South Korea, Ethiopia | none: false alarms only |
+
+For each theater: articles in which the country is an actor or a location; the share of them that match, as a 3-day mean; an alarm level that rings at most once a year on days before that theater's first opening (all days where there was none); a hit if a reading published in the 7 days before the opening is at that level. A 30-day window is reported as well. Theaters with under 20 articles a day on the median are reported as too thin.
+
+**What would count as failure:** hits in fewer than half of the openings outside Iran. Then the sign is a feature of how the two Iran wars began, not a general one, and the README says so.
