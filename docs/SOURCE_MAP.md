@@ -13,7 +13,7 @@ Guy Shalom, 1 January 2027. Until now this project tested one kind of source, ne
 3. **Most of these sources do react to war.** Ten of 13 rang in the first week of at least one war, seven in both. This control was added after the main result. It shows they detect a war, not that they could detect preparations.
 4. **Agreement between sources marked crises, not war within a week.** Four kinds of source rang together twice: in April 2024, days before Iran's attack on Israel and Israel's reply, and in January 2026, a month before the war. Neither of the two wars opened within a week of them.
 5. **The finding rule set in advance was not met.** With 13 sources, 0.09 would be expected to catch both wars by luck alone. The bar was 0.05, before counting hindsight.
-6. **US aircraft showed the American build-up, not the Israeli strike.** Ten days before the February 2026 war, 33 US tankers were seen over Europe in one day. The highest of the 91 baseline days was 13, and no earlier peacetime day passed 22. Before June 2025, a war Israel opened, nothing stood out. No measure caught both wars.
+6. **US aircraft movements were consistent with a build-up before February 2026.** Ten days before the February 2026 war, 33 US tankers were seen over Europe in one day. The highest of the 91 baseline days was 13, and the earlier peacetime maximum was 21. Before June 2025, a war Israel opened, nothing stood out. No measure caught both wars.
 
 ## Every source
 
@@ -74,19 +74,21 @@ Aircraft seen each day from 1 January 2025 to 29 August 2026, in the public adsb
 <!-- aircraft:start -->
 | Measure | Before June 2025 | Before Feb 2026 | May 2025 crisis | Jan 2026 crisis | Apr 2026 crisis | Episodes with no war within 14 days | Lucky hit |
 |---|---|---|---|---|---|---|---|
-| US tankers in the Middle East | silent | **14 days** | silent | silent | silent | 6 of 8 | 18% |
-| US heavy transports in the Middle East | silent | **7 days** | silent | silent | **14 days** | 3 of 4 | 14% |
-| US tankers in Europe | silent | **7 days** | silent | silent | silent | 2 of 3 | 9% |
+| US tankers in the Middle East | silent | **14 days** | silent | silent | not scored | 6 of 8 | 18% |
+| US heavy transports in the Middle East | silent | **7 days** | silent | silent | not scored | 3 of 4 | 14% |
+| US tankers in Europe | silent | **7 days** | silent | silent | not scored | 2 of 3 | 9% |
 <!-- aircraft:end -->
 
 "Lucky hit" is the share of scored days that had a false alarm in the 14 days before them. It was added after the result.
 
-- **February 2026 stands out.** The fortnight before the war is the only time in 325 scored days when all three measures had rung within two weeks of each other. That comparison was made after seeing the result.
+- **February 2026 stands out.** The fortnight before the war is the only time in 325 scored days when all three measures had rung within two weeks of each other. They had all rung only once the data of 26 February was out, the day before the war. That comparison was made after seeing the result.
+- **It was not just better reception worldwide.** The control, US military aircraft seen worldwide, was ordinary on 18 February: 1,854, against a February median of 1,681. Better reception in Europe alone is not ruled out.
+- **Most of these tankers were newly arrived** (checked after the result, from the raw daily files). 26 of the 33 had not been seen in Europe in the 30 days before. On any other peacetime day since February 2025 the most was 8. Only 2 of the 33 were then seen in the Middle East before the war.
 - **The jump was short.** US tankers in Europe: 14 on 17 February, 33 on the 18th, 16 on the 19th, 2 on the 20th. Someone looking on the wrong day would have missed it.
-- **It says "build-up", not "war in ten days".** Two of the three European episodes, and nine of the twelve in the Middle East, were not followed by a war within 14 days.
+- **It says "build-up", not "war in ten days".** Two of the three European episodes, and nine of the twelve in the Middle East, were not followed by a war within 14 days. Four of those nine came within 14 days before limited US strikes, in May and August 2026, which are not counted as wars here.
 - **June 2025 was silent.** On 11 June, the last day known before the war, 8 US tankers were in Europe, an ordinary number. On 16 June, with the war under way, there were 29. The United States joined five days later. War days are not scored, so this is an observation, not a hit.
 
-**Limits.** This is one war caught, and the 18 February jump was already known from the weekly test when the daily rule was set. Transponders can be switched off: almost no US tankers were visible in the Middle East before the 2026 war, so small numbers ring there. After 18 February the European alarm level stood at 33, so that measure could hardly ring again. The August 2026 alarms came before limited strikes that began on 30 August; those are not counted as a war here.
+**Limits.** This is one war caught. The 18 February jump was already known from the weekly test when the daily rule was set, and the 14-day window was added then: the original 7-day window would have missed the jump itself. The count could be used from 19 February, nine days before the war. Transponders can be switched off: almost no US tankers were visible in the Middle East before the 2026 war, so small numbers ring there. After 18 February the European alarm level stood at 33, so that measure could hardly ring again. Tankers also cross Europe for exercises, rotations and support to Ukraine; purpose is not visible. Receiver coverage is uneven and changes, especially in the Middle East. Aircraft are identified by type code: 1% to 6% a month in these areas have none, and KC-46s share a code with other Boeing 767s. "Not scored" in the table means the crisis fell within two weeks after a war.
 
 ## Airspace warnings: with the war, not before it
 

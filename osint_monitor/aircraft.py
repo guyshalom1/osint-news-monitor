@@ -38,7 +38,7 @@ class AircraftResult:
     scored: list[date]
     episodes: list[list[date]]                 # alarm days, grouped
     false_alarms: list[list[date]]             # no war within 14 days, even too late to use
-    before: dict[str, tuple[bool, bool]]       # event id: rang within 7 days, within 14
+    before: dict[str, tuple[bool, bool] | None]   # rang within 7 days, 14; None: not scored
     luck: float                                # share of days with a false alarm in the last 14
 
 
@@ -95,15 +95,17 @@ def score_aircraft(history: Path, weekly: bool = False) -> list[AircraftResult]:
                   if d <= LAST_SCORED and (not weekly or d.weekday() == 2)}
         bar = bars(counts, wars, BASE_WEEKS if weekly else BASE_DAYS)
         scored = [d for d in sorted(bar) if at_peace(d, d, wars)]
-        loud = [d for d in sorted(bar) if counts[d] > bar[d]]
-        episodes = group([d for d in loud if d in set(scored)])
+        loud = [d for d in scored if counts[d] > bar[d]]
+        episodes = group(loud)
         false = [e for e in episodes
                  if not any(d <= s.date() and s <= published(d) + FORTNIGHT
                             for d in e for s in openers)]
         false_days = [d for e in false for d in e]
-        before = {i: (any(known_before(d, starts[i], WEEK) for d in loud),
-                      any(known_before(d, starts[i], FORTNIGHT) for d in loud))
-                  for i in (*ROUND_OPENERS, *CRISES)}
+        before: dict[str, tuple[bool, bool] | None] = {}
+        for i in (*ROUND_OPENERS, *CRISES):
+            seen = any(known_before(d, starts[i], FORTNIGHT) for d in scored)
+            before[i] = (any(known_before(d, starts[i], WEEK) for d in loud),
+                         any(known_before(d, starts[i], FORTNIGHT) for d in loud)) if seen else None
         luck = sum(any(timedelta(0) < d - f <= FORTNIGHT for f in false_days) for d in scored)
         results.append(AircraftResult(name, counts, bar, scored, episodes, false, before,
                                       luck / len(scored)))
@@ -111,7 +113,9 @@ def score_aircraft(history: Path, weekly: bool = False) -> list[AircraftResult]:
 
 
 def aircraft_table(results: Sequence[AircraftResult]) -> list[str]:
-    def mark(rang: tuple[bool, bool]) -> str:
+    def mark(rang: tuple[bool, bool] | None) -> str:
+        if rang is None:
+            return "not scored"
         return "**7 days**" if rang[0] else "**14 days**" if rang[1] else "silent"
     lines = ["| Measure | Before June 2025 | Before Feb 2026 | May 2025 crisis | Jan 2026 crisis | "
              "Apr 2026 crisis | Episodes with no war within 14 days | Lucky hit |",

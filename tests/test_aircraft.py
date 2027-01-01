@@ -38,9 +38,11 @@ def test_published_results():
     """The numbers in docs/SOURCE_MAP.md."""
     weekly = score_aircraft(HISTORY, weekly=True)
     daily = score_aircraft(HISTORY)
-    assert not any(r.before[i][0] for r in weekly for i in ("S07", "S09"))
+    assert [r.before["S07"] for r in weekly] == [(False, False)] * 3
+    assert [r.before["S09"] for r in weekly] == [(False, True)] * 3
     assert [r.before["S07"] for r in daily] == [(False, False)] * 3
     assert [r.before["S09"] for r in daily] == [(False, True), (True, True), (True, True)]
     assert [(len(r.false_alarms), len(r.episodes)) for r in daily] == [(6, 8), (3, 4), (2, 3)]
+    assert [r.before["N08"] for r in daily] == [None] * 3      # two weeks after a war
     europe = daily[2]
     assert (europe.counts[date(2026, 2, 18)], europe.bar[date(2026, 2, 18)]) == (33, 13)
