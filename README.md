@@ -5,7 +5,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Can open sources show that a war with Iran is coming? I started with news. Two measures were tested on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. Then I put 13 sources through one exam, from news and Wikipedia searches to oil, the shekel, GPS jamming and Iran's internet. Twelve did not warn of both wars; the one that did was built with hindsight and failed elsewhere. My conclusion so far: these sources show a crisis, not that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
+**Can open sources show that a war with Iran is coming? I started with news. Two measures were tested on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. Then I put 13 sources through one exam, from news and Wikipedia searches to oil, the shekel, GPS jamming and Iran's internet. Twelve did not warn of both wars; the one that did was built with hindsight and failed elsewhere. US military aircraft, tested last, showed the American build-up ten days before the February 2026 war and nothing before June 2025, which Israel opened. My conclusion so far: these sources can show a crisis or an American build-up, not that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
 
 This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
@@ -34,7 +34,11 @@ Reports of evacuations and force movements did rise before both wars. They also 
 
 ![Thirteen sources before two wars, once the wars had begun, and before five crises without a strike](docs/source_map.png)
 
-Same alarm budget for every source. June 2025 was close to silent. February 2026 was visibly tense, but not more than in other weeks that led nowhere. European airspace warnings came out on the day each war began, and a prediction market gave a US strike by 28 February 16.5% the day before. The main source still missing is military aircraft. [Full source map](docs/SOURCE_MAP.md).
+Same alarm budget for every source. June 2025 was close to silent. February 2026 was visibly tense, but not more than in other weeks that led nowhere. European airspace warnings came out on the day each war began, and a prediction market gave a US strike by 28 February 16.5% the day before. [Full source map](docs/SOURCE_MAP.md).
+
+![US tankers and heavy transports seen per day, with the alarm level and the wars](docs/aircraft.png)
+
+**The clearest sign came from US military aircraft.** On 18 February 2026, 33 US tankers were seen over Europe. The highest of the 91 baseline days was 13, and no earlier peacetime day passed 22. The war began ten days later. The same measure rang twice in 2025 with no war after it, and was silent before June 2025. Aircraft data: [adsb.lol](https://www.adsb.lol) (ODbL).
 
 **What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
 

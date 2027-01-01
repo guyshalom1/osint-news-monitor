@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from .aircraft import aircraft_table, make_aircraft_chart, score_aircraft
 from .backtest import (
     ROUND_OPENERS,
     alarms,
@@ -88,8 +89,11 @@ def backtest_report(history: Path, out: Path) -> str:
     scores = measures(history, campaigns(load_ledger(history / "events.csv")))
     source_map = score_sources(history, scores=scores)
     make_source_chart(source_map, out / "source_map.png")
+    aircraft = score_aircraft(history)
+    make_aircraft_chart(aircraft, history, out / "aircraft.png")
     fill_blocks(out / "BACKTEST.md", {"results": table, "cases": cases,
                                       "theaters": theater_table(history / "theaters.csv.gz")})
     fill_blocks(out / "SOURCE_MAP.md", {
-        **source_tables(source_map), "levels": level_table(history, scores)})
+        **source_tables(source_map), "levels": level_table(history, scores),
+        "aircraft": aircraft_table(aircraft)})
     return "\n".join(table + [""] + cases)

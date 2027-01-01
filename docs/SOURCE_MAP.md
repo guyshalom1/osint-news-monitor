@@ -1,18 +1,19 @@
 # Source map: which open sources could have seen the wars with Iran?
 
-Guy Shalom, 1 January 2027. Until now this project tested one kind of source, news. Before concluding that open sources cannot warn, the others had to take the same exam: what people look up, markets, GPS jamming, the internet in Iran, airspace warnings and prediction markets.
+Guy Shalom, 1 January 2027. Until now this project tested one kind of source, news. Before concluding that open sources cannot warn, the others had to take the same exam: what people look up, markets, GPS jamming, the internet in Iran, airspace warnings, prediction markets and US military aircraft.
 
 ![Thirteen sources before two wars, once the wars had begun, and before five crises without a strike](source_map.png)
 
 ## Answer
 
-**I tested 13 open sources on two wars with Iran. Twelve did not warn of both. The one that did, official staff leaving, was built knowing both wars and caught 1 of 9 openings elsewhere. Under this rule, these sources did not tell in advance.**
+**I tested 13 open sources on two wars with Iran. Twelve did not warn of both. The one that did, official staff leaving, was built knowing both wars and caught 1 of 9 openings elsewhere. Under this rule, these sources did not tell in advance. US military aircraft, tested separately, gave the clearest sign of the February 2026 war and none of June 2025.**
 
 1. **June 2025 was close to silent.** Only reports of staff leaving rang, a day ahead. Losses of Iranian internet networks were high (90th percentile) but below the alarm level.
 2. **February 2026 was visibly tense, but not exceptional.** Staff reports, oil volatility and the shekel rang. Six of the other ten were at or above the 75th percentile, a level any source reaches about 13 weeks a year.
 3. **Most of these sources do react to war.** Ten of 13 rang in the first week of at least one war, seven in both. This control was added after the main result. It shows they detect a war, not that they could detect preparations.
 4. **Agreement between sources marked crises, not war within a week.** Four kinds of source rang together twice: in April 2024, days before Iran's attack on Israel and Israel's reply, and in January 2026, a month before the war. Neither of the two wars opened within a week of them.
 5. **The finding rule set in advance was not met.** With 13 sources, 0.09 would be expected to catch both wars by luck alone. The bar was 0.05, before counting hindsight.
+6. **US aircraft showed the American build-up, not the Israeli strike.** Ten days before the February 2026 war, 33 US tankers were seen over Europe in one day. The highest of the 91 baseline days was 13, and no earlier peacetime day passed 22. Before June 2025, a war Israel opened, nothing stood out. No measure caught both wars.
 
 ## Every source
 
@@ -64,6 +65,29 @@ Five kinds of source: news, Wikipedia, markets, GPS, internet. Days since Februa
 | at least 5 | 0% | 0 | 0 of 2 |
 <!-- families:end -->
 
+## US military aircraft: clear before February 2026, silent before June 2025
+
+![US tankers and heavy transports seen per day, with the alarm level and the wars](aircraft.png)
+
+Aircraft seen each day from 1 January 2025 to 29 August 2026, in the public adsb.lol archive. An alarm is a day higher than all of the last 91 peacetime days that are at least two weeks old. The table says whether an alarm was known within 7 or 14 days before each event.
+
+<!-- aircraft:start -->
+| Measure | Before June 2025 | Before Feb 2026 | May 2025 crisis | Jan 2026 crisis | Apr 2026 crisis | Episodes with no war within 14 days | Lucky hit |
+|---|---|---|---|---|---|---|---|
+| US tankers in the Middle East | silent | **14 days** | silent | silent | silent | 6 of 8 | 18% |
+| US heavy transports in the Middle East | silent | **7 days** | silent | silent | **14 days** | 3 of 4 | 14% |
+| US tankers in Europe | silent | **7 days** | silent | silent | silent | 2 of 3 | 9% |
+<!-- aircraft:end -->
+
+"Lucky hit" is the share of scored days that had a false alarm in the 14 days before them. It was added after the result.
+
+- **February 2026 stands out.** The fortnight before the war is the only time in 325 scored days when all three measures had rung within two weeks of each other. That comparison was made after seeing the result.
+- **The jump was short.** US tankers in Europe: 14 on 17 February, 33 on the 18th, 16 on the 19th, 2 on the 20th. Someone looking on the wrong day would have missed it.
+- **It says "build-up", not "war in ten days".** Two of the three European episodes, and nine of the twelve in the Middle East, were not followed by a war within 14 days.
+- **June 2025 was silent.** On 11 June, the last day known before the war, 8 US tankers were in Europe, an ordinary number. On 16 June, with the war under way, there were 29. The United States joined five days later. War days are not scored, so this is an observation, not a hit.
+
+**Limits.** This is one war caught, and the 18 February jump was already known from the weekly test when the daily rule was set. Transponders can be switched off: almost no US tankers were visible in the Middle East before the 2026 war, so small numbers ring there. After 18 February the European alarm level stood at 33, so that measure could hardly ring again. The August 2026 alarms came before limited strikes that began on 30 August; those are not counted as a war here.
+
 ## Airspace warnings: with the war, not before it
 
 EASA, the European aviation safety agency, publishes conflict zone bulletins. Its public list shows the first issue date of these:
@@ -92,14 +116,14 @@ With more time left, "by 31 March 2026" stood at 62% the day before the war. The
 
 - **Two wars.** A source that missed both could still catch a third, and the reverse.
 - **One way of asking.** Each source was reduced to a daily number. An analyst reading the same material could see more.
-- **Not every source.** The most serious gap is military aircraft and ships, which move before a strike and were reported before the 2026 war. Until they are tested, the claim stays "these sources", not "open sources".
+- **Not every source.** Ships, satellite images and Israeli military activity are missing, and an Israeli opening is exactly what these sources did not show. The claim stays "these sources", not "open sources".
 
 ## Not tested, and why
 
 | Source | Why |
 |---|---|
 | Carrier positions (USNI Fleet Tracker) | the site disallows automated access by AI tools; respected |
-| Military aircraft tracking | public archives exist but are very large; the next step |
+| Israeli warplanes | not in the US address range counted here; whether they can be seen was not checked |
 | Satellite images | sharp commercial images are paid; free Sentinel images are usable but need a separate method |
 | Telegram and X | no suitable archive found for 2018 to 2026 |
 | Flight cancellations, Israeli shares | no free daily history located yet |
@@ -185,6 +209,8 @@ With a dozen sources, one will catch two wars by accident. For each source the s
 - Reported: whether each measure rang within 7 days and within 14 days before each war, and how many episodes had no war within 14 days.
 - Because February 18 was already known, a hit in February 2026 proves little. The open questions are the false alarms and June 2025.
 
+**Daily result:** in the section above. One day, 6 May 2026, has no file. An alarm on 27 February 2026 is not counted as a warning, because that day's data was complete only after the war began, and not as a false alarm either.
+
 ## Reproduce
 
-`osint-monitor backtest` rebuilds the chart and tables from `history/`. `tools/fetch_sources.py` downloads the series again from the original sites and lists any difference.
+`osint-monitor backtest` rebuilds the chart and tables from `history/`. `tools/fetch_sources.py` downloads the series again from the original sites and lists any difference. Aircraft: `tools/fetch_aircraft.py` reads one day of the archive, 2 to 4 GB, and `tools/aircraft_table.py` builds `history/us_aircraft.csv`. Aircraft data: [adsb.lol](https://www.adsb.lol), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); the counts derived from it in `history/us_aircraft.csv` are shared under the same license.
