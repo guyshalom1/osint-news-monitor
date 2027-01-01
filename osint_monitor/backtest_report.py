@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from .aircraft import aircraft_table, make_aircraft_chart, score_aircraft
 from .backtest import (
     ROUND_OPENERS,
     alarms,
@@ -16,6 +17,7 @@ from .backtest import (
     shift_test,
 )
 from .gdelt_events import DayCounts, load_series
+from .source_map import level_table, make_source_chart, measures, score_sources, source_tables
 from .strike_watch import build_watch, past_and_present
 from .theaters import theater_table
 from .warning import (
@@ -49,6 +51,18 @@ def score_row(name: str, series: dict[str, DayCounts], ledger: Sequence[LedgerEv
             f"{alarm.hits} of {len(alarm.episodes)} |")
 
 
+def fill_blocks(path: Path, blocks: Mapping[str, Sequence[str]]) -> None:
+    """Write each block of lines between its markers. A missing page is left alone."""
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    for marker, lines in blocks.items():
+        start, end = f"<!-- {marker}:start -->", f"<!-- {marker}:end -->"
+        if start in text and end in text:
+            text = "\n".join([text.split(start)[0] + start, *lines, end + text.split(end)[1]])
+    path.write_text(text, encoding="utf-8")
+
+
 def backtest_report(history: Path, out: Path) -> str:
     """Write BACKTEST.md and its charts into `out`. Returns the results table."""
     series = load_series(history / "iran_daily.csv")
@@ -72,13 +86,14 @@ def backtest_report(history: Path, out: Path) -> str:
     make_run_up_chart(watch, series, openers, out / "run_up.png")
     make_watch_chart(watch, series, openers, out / "strike_watch.png")
 
-    path = out / "BACKTEST.md"
-    for marker, lines in (("results", table), ("cases", cases),
-                          ("theaters", theater_table(history / "theaters.csv.gz"))):
-        if path.exists():
-            text = path.read_text(encoding="utf-8")
-            start, end = f"<!-- {marker}:start -->", f"<!-- {marker}:end -->"
-            if start in text and end in text:
-                head, tail = text.split(start)[0], text.split(end)[1]
-                path.write_text("\n".join([head + start, *lines, end + tail]), encoding="utf-8")
+    scores = measures(history, campaigns(load_ledger(history / "events.csv")))
+    source_map = score_sources(history, scores=scores)
+    make_source_chart(source_map, out / "source_map.png")
+    aircraft = score_aircraft(history)
+    make_aircraft_chart(aircraft, history, out / "aircraft.png")
+    fill_blocks(out / "BACKTEST.md", {"results": table, "cases": cases,
+                                      "theaters": theater_table(history / "theaters.csv.gz")})
+    fill_blocks(out / "SOURCE_MAP.md", {
+        **source_tables(source_map), "levels": level_table(history, scores),
+        "aircraft": aircraft_table(aircraft)})
     return "\n".join(table + [""] + cases)

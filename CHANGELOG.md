@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Source map**: 13 open sources (news, Wikipedia, oil, shekel, GPS jamming, Iranian internet) under one alarm budget, plus airspace warnings and prediction markets. Only one rang before both wars, and it was built with hindsight. [docs/SOURCE_MAP.md](docs/SOURCE_MAP.md).
+- **US military aircraft**: tankers and heavy transports counted daily for 20 months from the adsb.lol archive. All three measures rang in the fortnight before February 2026, none before June 2025.
+
 ## 1.1.0 (2026-12-31)
 
 The question changed from "how is Iran covered?" to "does coverage warn of a war?".
