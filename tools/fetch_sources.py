@@ -6,6 +6,9 @@
 Prints every value that differs from the committed file, or that is missing from it.
 Committed series were downloaded on 1 January 2027. Prediction-market prices
 (history/markets.csv) came the same day from data-api.polymarket.com/v2/prices-history.
+
+Expect differences of up to about 0.3% in iran_networks: IODA averages its points
+differently for short and long periods. Wikipedia limits request rates, so it is slow.
 """
 
 from __future__ import annotations
