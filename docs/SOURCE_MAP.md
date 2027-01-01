@@ -28,6 +28,13 @@ Each source is reduced to daily numbers and compared with its own last 90 peacet
 | GPS jamming, Israel and neighbors | the same, 29 to 35 N, 32 to 38 E |
 | Internet in Iran | networks visible in global routing (BGP), sign reversed |
 
+**Two sources added after the first scores and a review, rules written before looking at their data:**
+
+| Source | Daily measure |
+|---|---|
+| Shekel | 5-trading-day change in shekels per dollar (Bank of Israel); same family as oil, renamed markets |
+| European airspace warnings | rings on the day EASA issues a **new** conflict zone bulletin for Iran, Israel or the Middle East; renewals and revisions do not count |
+
 Wikipedia measures use the logarithm of views. GPS data begins in February 2022, so the 2019 and 2020 crises are not covered by it.
 
 ## Do sources together say more than each alone?
