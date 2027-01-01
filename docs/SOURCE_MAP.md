@@ -159,6 +159,19 @@ With a dozen sources, one will catch two wars by accident. For each source the s
 
 **What would count as a finding:** at least one source, or a count of families, that rang before both wars and that luck alone would produce less than 5% of the time after counting every source tried. Otherwise the conclusion is that the public sources tested here cannot tell in advance.
 
+### US military aircraft: rules, fixed on 1 January 2027 before any count
+
+**Seen before fixing them:** file sizes, and a 70-second sample of one day, 20 May 2026, to check that tankers can be identified.
+
+- **Data:** the public [adsb.lol archive](https://github.com/adsblol/globe_history_2026), every Wednesday from 1 January 2025 to 30 December 2026. Wednesday falls one day before the June 2025 war and three days before the February 2026 war. If a day has several files, the largest is used.
+- **Who counts:** aircraft with a US military address (ADF7C8 to AFFFFF), each counted once a day per area if it was seen there at all.
+- **Three measures:** tankers (KC-135, KC-46, KC-10) in the Middle East (24 to 40 N, 25 to 60 E); heavy transports (C-17, C-5) in the same area; tankers in Europe (35 to 60 N, 12 W to 25 E), where they stage before moving on. An aircraft seen in both areas counts in both.
+- **Alarm:** the count is higher than on every one of the last 13 peacetime Wednesdays that are at least two weeks old. War periods and the 14 days after them are left out, and days to 30 August 2026 are scored. If nothing is going on, this happens by chance one week in 14. The two-a-year level used for other sources cannot be set here, because only five months of data precede the first war.
+- **Luck:** one measure catches both wars by chance 1 time in 196; any of three, about 1.5%.
+- **What would count as a finding:** a measure that rings before both wars. It is reported with its false alarms and with the crises of May 2025, January 2026 and April 2026.
+- **Control:** the number of US military aircraft seen worldwide, to check that a rise is not just better reception.
+- **Known blind spots:** aircraft can switch their transponders off, and Israeli warplanes, which opened the June 2025 war, are not in the measure.
+
 ## Reproduce
 
 `osint-monitor backtest` rebuilds the chart and tables from `history/`. `tools/fetch_sources.py` downloads the series again from the original sites and lists any difference.
