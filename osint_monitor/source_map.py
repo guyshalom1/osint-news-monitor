@@ -1,4 +1,4 @@
-"""The source map: a dozen open sources under one rule (docs/SOURCE_MAP.md).
+"""The source map: 13 open sources under one alarm budget (docs/SOURCE_MAP.md).
 
 For each source: did it ring in the week before each war, how often did it ring
 for nothing, and did it react once the war had begun? The last question is the
@@ -51,7 +51,8 @@ class SourceResult:
     level: float
     rang: frozenset[date]
     before: dict[str, bool | None]   # event id: rang in the 7 days before; None: no data
-    after: dict[str, bool]           # war id: rang in the 7 days from its start
+    after: dict[str, bool | None]    # war id: rang on days 1 to 7 of it; None: partial data
+    peak: dict[str, int | None]      # war id: percentile of the week before among all weeks
     false_alarms: float              # episodes a year that no war followed
     cover: float                     # share of weeks that contain an alarm
 
@@ -130,9 +131,11 @@ def measures(history: Path, wars: Sequence[tuple[date, date]]) -> dict[str, tupl
     def jamming(key: str) -> Series:
         bad, total = c[key + "_bad"], c[key + "_all"]
         return z({d: 100 * bad[d] / total[d] for d in total if total[d] >= MIN_AIRCRAFT})
-    brent, days = c["brent"], sorted(c["brent"])
-    change = {days[i]: 100 * (brent[days[i]] / brent[days[i - 5]] - 1)
-              for i in range(5, len(days)) if brent[days[i - 5]] > 0}
+
+    def change(x: Series) -> Series:
+        days = sorted(x)
+        return z(carry({days[i]: 100 * (x[days[i]] / x[days[i - 5]] - 1)
+                        for i in range(5, len(days)) if x[days[i - 5]] > 0}))
     return {
         "News: volume, tone, talks": ("news", {d: r.index for d, r in general.items()}),
         "News: reports of preparation": ("news", z(
@@ -142,8 +145,9 @@ def measures(history: Path, wars: Sequence[tuple[date, date]]) -> dict[str, tupl
         "Wikipedia: strike hardware": ("wikipedia", views("wiki_hardware")),
         "Wikipedia (Hebrew): Home Front Command": ("wikipedia", views("wiki_homefront")),
         "Wikipedia (Persian): Israel": ("wikipedia", views("wiki_fa_israel")),
-        "Oil price, 5-day change": ("oil", z(carry(change))),
-        "Oil volatility (OVX)": ("oil", z(carry(c["ovx"]))),
+        "Oil price, 5-day change": ("markets", change(c["brent"])),
+        "Oil volatility (OVX)": ("markets", z(carry(c["ovx"]))),
+        "Shekel, 5-day change": ("markets", change(c["usd_ils"])),
         "GPS jamming: Iran and the Gulf": ("gps", jamming("gps_iran")),
         "GPS jamming: Israel and neighbors": ("gps", jamming("gps_israel")),
         "Internet: Iranian networks lost": ("internet", z(
@@ -163,7 +167,9 @@ class SourceMap:
     lucky: float                                # sources expected to catch both wars by luck
 
 
-def score_sources(history: Path) -> SourceMap:
+def score_sources(history: Path, a_year: float = ALARMS_A_YEAR,
+                  scores: dict[str, tuple[str, Series]] | None = None) -> SourceMap:
+    """Score every source at one alarm budget. Pass `scores` to reuse the measures."""
     ledger = load_ledger(history / "events.csv")
     wars = campaigns(ledger)
     events = {e.id: e for e in ledger}
@@ -178,24 +184,35 @@ def score_sources(history: Path) -> SourceMap:
         return not any(followed(reference[d], openers) for d in group)
 
     results = []
-    for name, (family, x) in measures(history, wars).items():
+    for name, (family, x) in (scores or measures(history, wars)).items():
         scored = [d for d in days if d in x]
         past = [d for d in scored if published(d) < openers[0].start]
         level = math.inf
         for candidate in sorted({x[d] for d in past}, reverse=True):
             found = len(spans([d for d in past if x[d] >= candidate]))
-            if found > ALARMS_A_YEAR * len(past) / 365.25:
+            if found > a_year * len(past) / 365.25:
                 break
             level = candidate
         rang = frozenset(d for d in x if x[d] >= level)
         episodes = spans([d for d in scored if d in rang])
+        weeks = sorted(max(x[w] for i in range(7) if (w := d - timedelta(days=i)) in x)
+                       for d in scored)
+
+        def peak(e: LedgerEvent, x: Series = x, weeks: list[float] = weeks) -> int | None:
+            week = [x[d] for d in x if in_week_before(d, e.start)]
+            return round(100 * sum(w < max(week) for w in weeks) / len(weeks)) if week else None
+
+        def during(e: LedgerEvent, x: Series = x,
+                   rang: frozenset[date] = rang) -> bool | None:
+            days_in = [d for k in range(1, 8) if (d := e.start.date() + timedelta(days=k)) in x]
+            return True if rang.intersection(days_in) else None if len(days_in) < 5 else False
         results.append(SourceResult(
             name, family, scored[0], level, rang,
             before={i: rings(rang, events[i])
                     if any(in_week_before(d, events[i].start) for d in x) else None
                     for i in (*ROUND_OPENERS, *CALLED_OFF)},
-            after={e.id: any(e.start.date() + timedelta(days=k) in rang for k in range(8))
-                   for e in openers},
+            after={e.id: during(e) for e in openers},
+            peak={e.id: peak(e) for e in openers},
             false_alarms=sum(map(no_war_after, episodes)) / (len(scored) / 365.25),
             cover=sum(any(d - timedelta(days=i) in rang for i in range(7)) for d in scored)
             / len(scored)))
@@ -241,8 +258,8 @@ def make_source_chart(m: SourceMap, path: Path) -> None:
         for x, _, color, value in columns:
             hit = value(r)
             if hit is None:
-                ax.text(x, y, "no data", ha="center", va="center", fontsize=7.5, color=MUTED,
-                        backgroundcolor=SURFACE)
+                ax.text(x, y, "partial" if x in (2.5, 3.5) else "no data", ha="center",
+                        va="center", fontsize=7.5, color=MUTED, backgroundcolor=SURFACE)
             else:
                 ax.scatter([x], [y], s=190, color=color if hit else SURFACE,
                            edgecolor=color if hit else "#c9c8c1", linewidth=1.4, zorder=3)
@@ -261,26 +278,42 @@ def make_source_chart(m: SourceMap, path: Path) -> None:
     ax.set_xticks([])
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
-    fig.text(0.012, 0.015, "Filled: the source rang. One rule for all: a level reached at most "
-             "twice a year before June 2025. Data: GDELT, Wikimedia, FRED, GPSJAM, IODA.",
+    fig.text(0.012, 0.015,
+             "Filled: the source rang. Same alarm budget for all, set on the years before June "
+             "2025: at most two a year. Staff reports use a raw share; general news is clipped.\n"
+             "\"Official staff leaving\" was designed knowing both wars. "
+             "Data: GDELT, Wikimedia, FRED, Bank of Israel, GPSJAM, IODA.",
              fontsize=8.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    fig.tight_layout(rect=(0, 0.055, 1, 1))
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)
+
+
+def level_table(history: Path, scores: dict[str, tuple[str, Series]]) -> list[str]:
+    """What changes if sources are allowed to ring more often."""
+    lines = ["| Alarms allowed a year | Rang before June 2025 | Rang before Feb 2026 | "
+             "Sources expected to catch both by luck |", "|---|---|---|---|"]
+    for a_year in (2, 4, 6):
+        m = score_sources(history, a_year, scores)
+        rang = [", ".join(r.name for r in m.sources if r.before[i]) or "none"
+                for i in ROUND_OPENERS]
+        lines.append(f"| {a_year} | {rang[0]} | {rang[1]} | {m.lucky:.2f} |")
+    return lines
 
 
 def source_tables(m: SourceMap) -> Mapping[str, list[str]]:
     """Markdown tables for docs/SOURCE_MAP.md."""
     def mark(value: bool | None) -> str:
-        return "no data" if value is None else "**rang**" if value else "silent"
+        return "partial data" if value is None else "**rang**" if value else "silent"
     sources = ["| Source | Since | Before June 2025 | Before Feb 2026 | After each war began | "
-               "Crises without a strike | False alarms a year |", "|---|---|---|---|---|---|---|"]
+               "Crises without a strike | False alarms a year | "
+               "Week before, percentile (2025, 2026) |", "|---|---|---|---|---|---|---|---|"]
     for r in m.sources:
         seen = [r.before[i] for i in CALLED_OFF if r.before[i] is not None]
         sources.append(
             f"| {r.name} | {r.since:%Y-%m} | {mark(r.before['S07'])} | {mark(r.before['S09'])} | "
             f"{mark(r.after['S07'])}, {mark(r.after['S09'])} | {sum(map(bool, seen))} of "
-            f"{len(seen)} | {r.false_alarms:.1f} |")
+            f"{len(seen)} | {r.false_alarms:.1f} | {r.peak['S07']}, {r.peak['S09']} |")
     families = ["| Kinds of source ringing in the same week | Share of days | Episodes | "
                 "Wars that followed within a week |", "|---|---|---|---|"]
     families += [f"| at least {k} | {share}% | {n} | {wars} of 2 |"

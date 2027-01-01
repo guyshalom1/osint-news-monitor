@@ -51,11 +51,19 @@ def result():
 def test_published_result(result):
     """The numbers quoted in the README and docs/SOURCE_MAP.md."""
     both = [r.name for r in result.sources if r.before["S07"] and r.before["S09"]]
-    reacted = [r for r in result.sources if r.after["S07"] or r.after["S09"]]
-    assert len(result.sources) == 12 and both == ["News: official staff leaving"]
-    assert len(reacted) == 10
+    second = [r.name for r in result.sources if r.before["S09"] and not r.before["S07"]]
+    assert len(result.sources) == 13 and both == ["News: official staff leaving"]
+    assert second == ["Oil volatility (OVX)", "Shekel, 5-day change"]
+    assert sum(bool(r.after["S07"] or r.after["S09"]) for r in result.sources) == 10
+    assert sum(bool(r.after["S07"] and r.after["S09"]) for r in result.sources) == 7
+    assert result.lucky > 0.05                              # the finding rule was not met
     assert result.families[2][3] == 0                       # three kinds at once: no war followed
     assert result.loudest[-1] == (date(2026, 1, 14), date(2026, 1, 28))
+
+
+def test_a_gap_in_the_news_files_is_reported_as_partial(result):
+    news = next(r for r in result.sources if r.name.startswith("News: volume"))
+    assert news.after["S07"] is None and news.after["S09"] is False
 
 
 def test_missing_history_is_not_reported_as_silence(result):

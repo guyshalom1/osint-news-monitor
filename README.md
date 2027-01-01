@@ -5,7 +5,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Can open news coverage warn of a war with Iran? I tested two measures on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. A third, narrower sign looked good on Iran and then failed elsewhere, catching 1 of 9 openings. My conclusion: following open media is not enough to know that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
+**Can open sources show that a war with Iran is coming? I started with news. Two measures were tested on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. Then I put 13 sources through one exam, from news and Wikipedia searches to oil, the shekel, GPS jamming and Iran's internet. Twelve did not warn of both wars; the one that did was built with hindsight and failed elsewhere. My conclusion so far: these sources show a crisis, not that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
 
 This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
@@ -29,6 +29,12 @@ Reports of evacuations and force movements did rise before both wars. They also 
 3. **Learning from the false alarms helped, but not enough.** A sign built by elimination, official staff leaving the region, cut 58 false alarms to 7 and still caught both wars. Applied unchanged to openings in Ukraine, Lebanon, Venezuela, Cuba, Pakistan, Yemen and Karabakh, it caught 1 of 9.
 4. **Coverage of talks peaked before both wars.** That does not mean talks are a bad sign: a peak may be the attempt to prevent the war. Of 6 such peaks since 2018, 2 were followed by the opening of a war within 60 days.
 5. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
+
+## Beyond the news: 13 open sources
+
+![Thirteen sources before two wars, once the wars had begun, and before five crises without a strike](docs/source_map.png)
+
+Same alarm budget for every source. June 2025 was close to silent. February 2026 was visibly tense, but not more than in other weeks that led nowhere. European airspace warnings came out on the day each war began, and a prediction market gave a US strike by 28 February 16.5% the day before. The main source still missing is military aircraft. [Full source map](docs/SOURCE_MAP.md).
 
 **What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
 
@@ -233,7 +239,8 @@ osint_monitor/
   evaluate.py    scores the heuristics against hand-labeled articles
   models.py      typed shapes of the data passed between modules
   cli.py         command-line interface (osint-monitor)
-history/         daily series 2018 to 2026, sourced event ledger, indications matrix
+history/         daily series 2018 to 2026, 13-source data, event ledger, indications matrix
+tools/           re-download the source-map data and compare
 tests/           188 tests, no network: faked HTTP, a sample feed, a labeled sample
 docs/            assessment, protocol, backtest results, audit of the first version
 .github/         scheduled collection (every 6 hours) and CI

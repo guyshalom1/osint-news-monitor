@@ -1,14 +1,122 @@
 # Source map: which open sources could have seen the wars with Iran?
 
-**Rules, written before any score was computed (1 January 2027).** So far one kind of source was tested: news. Concluding that open sources cannot warn requires testing the others.
+Guy Shalom, 1 January 2027. Until now this project tested one kind of source, news. Before concluding that open sources cannot warn, the others had to take the same exam: what people look up, markets, GPS jamming, the internet in Iran, airspace warnings and prediction markets.
 
-## The question for every source
+![Thirteen sources before two wars, once the wars had begun, and before five crises without a strike](source_map.png)
+
+## Answer
+
+**I tested 13 open sources on two wars with Iran. Twelve did not warn of both. The one that did, official staff leaving, was built knowing both wars and caught 1 of 9 openings elsewhere. Under this rule, these sources did not tell in advance.**
+
+1. **June 2025 was close to silent.** Only reports of staff leaving rang, a day ahead. Losses of Iranian internet networks were high (90th percentile) but below the alarm level.
+2. **February 2026 was visibly tense, but not exceptional.** Staff reports, oil volatility and the shekel rang. Six of the other ten were at or above the 75th percentile, a level any source reaches about 13 weeks a year.
+3. **Most of these sources do react to war.** Ten of 13 rang in the first week of at least one war, seven in both. This control was added after the main result. It shows they detect a war, not that they could detect preparations.
+4. **Agreement between sources marked crises, not war within a week.** Four kinds of source rang together twice: in April 2024, days before Iran's attack on Israel and Israel's reply, and in January 2026, a month before the war. Neither of the two wars opened within a week of them.
+5. **The finding rule set in advance was not met.** With 13 sources, 0.09 would be expected to catch both wars by luck alone. The bar was 0.05, before counting hindsight.
+
+## Every source
+
+<!-- sources:start -->
+| Source | Since | Before June 2025 | Before Feb 2026 | After each war began | Crises without a strike | False alarms a year | Week before, percentile (2025, 2026) |
+|---|---|---|---|---|---|---|---|
+| News: volume, tone, talks | 2018-03 | silent | silent | partial data, silent | 3 of 5 | 1.9 | 42, 21 |
+| News: reports of preparation | 2018-03 | silent | silent | **rang**, silent | 1 of 5 | 2.2 | 82, 80 |
+| News: official staff leaving | 2018-03 | **rang** | **rang** | **rang**, **rang** | 1 of 5 | 1.8 | 99, 99 |
+| Wikipedia: Iran | 2018-03 | silent | silent | **rang**, **rang** | 2 of 5 | 2.0 | 12, 60 |
+| Wikipedia: strike hardware | 2018-03 | silent | silent | **rang**, **rang** | 1 of 5 | 1.8 | 37, 79 |
+| Wikipedia (Hebrew): Home Front Command | 2018-03 | silent | silent | **rang**, **rang** | 0 of 5 | 1.8 | 37, 79 |
+| Wikipedia (Persian): Israel | 2018-03 | silent | silent | **rang**, silent | 1 of 5 | 2.2 | 25, 75 |
+| Oil price, 5-day change | 2018-03 | silent | silent | **rang**, **rang** | 0 of 5 | 2.0 | 76, 79 |
+| Oil volatility (OVX) | 2018-03 | silent | **rang** | **rang**, **rang** | 2 of 5 | 2.0 | 36, 86 |
+| Shekel, 5-day change | 2018-03 | silent | **rang** | silent, silent | 0 of 5 | 1.8 | 23, 94 |
+| GPS jamming: Iran and the Gulf | 2022-05 | silent | silent | **rang**, **rang** | 1 of 3 | 2.7 | 3, 80 |
+| GPS jamming: Israel and neighbors | 2022-05 | silent | silent | silent, **rang** | 1 of 3 | 2.4 | 37, 26 |
+| Internet: Iranian networks lost | 2022-04 | silent | silent | silent, silent | 1 of 3 | 1.8 | 90, 33 |
+<!-- sources:end -->
+
+The alarm level here is stricter than in [BACKTEST.md](BACKTEST.md): about two alarms a year instead of the top tenth of days. That is why reports of preparation rang before both wars there, with 58 false episodes, and are silent here.
+
+"After each war began" covers days 1 to 7 of the war. GDELT has no files for 14 June to 1 July 2025, so news is only partly covered there. The last column says how the highest score in the week before the war ranks among all weeks: 50 is ordinary.
+
+## Would a looser rule have worked?
+
+More alarms catch more, mostly for February 2026, and luck catches up. No level finds a second source that rang before both wars.
+
+<!-- levels:start -->
+| Alarms allowed a year | Rang before June 2025 | Rang before Feb 2026 | Sources expected to catch both by luck |
+|---|---|---|---|
+| 2 | News: official staff leaving | News: official staff leaving, Oil volatility (OVX), Shekel, 5-day change | 0.09 |
+| 4 | News: official staff leaving, Internet: Iranian networks lost | News: official staff leaving, Oil volatility (OVX), Shekel, 5-day change, GPS jamming: Iran and the Gulf | 0.36 |
+| 6 | News: official staff leaving, Internet: Iranian networks lost | News: official staff leaving, Wikipedia (Hebrew): Home Front Command, Wikipedia (Persian): Israel, Oil volatility (OVX), Shekel, 5-day change, GPS jamming: Iran and the Gulf | 0.89 |
+<!-- levels:end -->
+
+## Do sources together say more than each alone?
+
+Five kinds of source: news, Wikipedia, markets, GPS, internet. Days since February 2023.
+
+<!-- families:start -->
+| Kinds of source ringing in the same week | Share of days | Episodes | Wars that followed within a week |
+|---|---|---|---|
+| at least 1 | 47% | 27 | 2 of 2 |
+| at least 2 | 23% | 19 | 1 of 2 |
+| at least 3 | 7% | 8 | 0 of 2 |
+| at least 4 | 1% | 2 | 0 of 2 |
+| at least 5 | 0% | 0 | 0 of 2 |
+<!-- families:end -->
+
+## Airspace warnings: with the war, not before it
+
+EASA, the European aviation safety agency, publishes conflict zone bulletins. Its public list shows the first issue date of these:
+
+| Bulletin | Issued | What happened |
+|---|---|---|
+| [Iran and neighbouring airspace](https://www.easa.europa.eu/en/domains/air-operations/czibs/2026-02-r1) | 16 January 2026 | a crisis without a strike; still in force when the war began six weeks later |
+| [Middle East](https://www.easa.europa.eu/en/domains/air-operations/czibs/2025-02-r2) | 13 June 2025 | the war had begun hours earlier |
+| [Middle East](https://www.easa.europa.eu/en/domains/air-operations/czibs/2026-03-r14) | 28 February 2026 | the day the war began |
+
+Neither war had a new bulletin in the week before it. For bulletins before 2025 the pages show the date of the last revision, so no false alarm rate is given.
+
+## Prediction markets: unsure, and as worried about the false alarm
+
+Polymarket prices, read as a benchmark. They have no long history, and prices can follow the same news. Contracts are compared with others close to their end.
+
+| Contract | Price | What happened |
+|---|---|---|
+| US strikes Iran by 28 February 2026 | 16.5% at noon UTC on 27 February | war the next morning |
+| US strikes Iran by 16 January 2026 | 35.5% at midnight UTC on 15 January | no strike |
+| Israel strikes an Iranian nuclear facility before July 2025 | 17% on 10 June, 45% at noon UTC on 12 June | war that night |
+
+With more time left, "by 31 March 2026" stood at 62% the day before the war. The June rise came after reports that US staff were leaving Baghdad, so it is not independent evidence. Prices: [history/markets.csv](../history/markets.csv).
+
+## What this does not prove
+
+- **Two wars.** A source that missed both could still catch a third, and the reverse.
+- **One way of asking.** Each source was reduced to a daily number. An analyst reading the same material could see more.
+- **Not every source.** The most serious gap is military aircraft and ships, which move before a strike and were reported before the 2026 war. Until they are tested, the claim stays "these sources", not "open sources".
+
+## Not tested, and why
+
+| Source | Why |
+|---|---|
+| Carrier positions (USNI Fleet Tracker) | the site disallows automated access by AI tools; respected |
+| Military aircraft tracking | public archives exist but are very large; the next step |
+| Satellite images | sharp commercial images are paid; free Sentinel images are usable but need a separate method |
+| Telegram and X | no suitable archive found for 2018 to 2026 |
+| Flight cancellations, Israeli shares | no free daily history located yet |
+
+## The rules, fixed in advance
+
+Written and committed before the first score (commit 42f6969). The shekel and the airspace warnings were added after the first scores, with their rules committed before their data was read.
+
+**Departures from the rules.** Staff reports use the raw share, as in the earlier test, because their usual level is zero and a z-score is undefined. The general news score is still clipped. The control in point 3, the looser levels and the percentiles were added after the main result.
+
+### The question for every source
 
 1. Did it ring in the 7 days before each war (12 June 2025 23:45 UTC, 28 February 2026 06:15 UTC), on data that was already public?
 2. How often does it ring when no war follows?
 3. Did it ring in the five crises that ended without a strike (N01, N02, N06, N07, N08)?
 
-## One rule for all
+### One rule for all
 
 Each source is reduced to daily numbers and compared with its own last 90 peacetime days that end a week earlier, exactly as in [PROTOCOL.md](PROTOCOL.md) (robust z-score, war periods left out, at least 60 baseline days). A value for day D counts as public on D+1 at 07:00 UTC. The alarm level is the one that rings **at most twice a year on days before the first war**. It is never set using a war.
 
@@ -37,25 +145,20 @@ Each source is reduced to daily numbers and compared with its own last 90 peacet
 
 Wikipedia measures use the logarithm of views. GPS data begins in February 2022, so the 2019 and 2020 crises are not covered by it.
 
-## Do sources together say more than each alone?
+### Do sources together say more than each alone?
 
 This is how an analyst works, so it is the main test. On each day, count how many **independent families** (news, Wikipedia, oil, GPS, internet) have at least one source that rang in the last 7 readings. For every count: how many episodes, how many wars. Days since February 2023, when all families have a baseline.
 
-## Prediction markets
+### Prediction markets
 
 They have no long history, so they get no false alarm rate. They are shown as a benchmark: the price of a strike on the days before each war and in January 2026.
 
-## Guarding against luck
+### Guarding against luck
 
 With a dozen sources, one will catch two wars by accident. For each source the share of weeks that contain an alarm is reported, and its square is the chance of catching both by luck. The expected number of lucky sources is the sum of these.
 
 **What would count as a finding:** at least one source, or a count of families, that rang before both wars and that luck alone would produce less than 5% of the time after counting every source tried. Otherwise the conclusion is that the public sources tested here cannot tell in advance.
 
-## Not testable here, and why
+## Reproduce
 
-| Source | Why |
-|---|---|
-| Carrier positions (USNI Fleet Tracker) | the site disallows automated AI access; respected |
-| Military aircraft tracking | archives exist but are tens of gigabytes a month; tankers were reported before the 2026 war |
-| Commercial satellite images | paid |
-| Telegram and X | no lawful free archive for 2018 to 2026 |
+`osint-monitor backtest` rebuilds the chart and tables from `history/`. `tools/fetch_sources.py` downloads the series again from the original sites and lists any difference.

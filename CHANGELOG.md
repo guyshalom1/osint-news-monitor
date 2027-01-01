@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Source map**: 13 open sources (news, Wikipedia, oil, shekel, GPS jamming, Iranian internet) under one alarm budget, plus airspace warnings and prediction markets. Only one rang before both wars, and it was built with hindsight. [docs/SOURCE_MAP.md](docs/SOURCE_MAP.md).
+
 ## 1.1.0 (2026-12-31)
 
 The question changed from "how is Iran covered?" to "does coverage warn of a war?".

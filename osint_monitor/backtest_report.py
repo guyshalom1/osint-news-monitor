@@ -16,7 +16,7 @@ from .backtest import (
     shift_test,
 )
 from .gdelt_events import DayCounts, load_series
-from .source_map import make_source_chart, score_sources, source_tables
+from .source_map import level_table, make_source_chart, measures, score_sources, source_tables
 from .strike_watch import build_watch, past_and_present
 from .theaters import theater_table
 from .warning import (
@@ -85,9 +85,11 @@ def backtest_report(history: Path, out: Path) -> str:
     make_run_up_chart(watch, series, openers, out / "run_up.png")
     make_watch_chart(watch, series, openers, out / "strike_watch.png")
 
-    source_map = score_sources(history)
+    scores = measures(history, campaigns(load_ledger(history / "events.csv")))
+    source_map = score_sources(history, scores=scores)
     make_source_chart(source_map, out / "source_map.png")
     fill_blocks(out / "BACKTEST.md", {"results": table, "cases": cases,
                                       "theaters": theater_table(history / "theaters.csv.gz")})
-    fill_blocks(out / "SOURCE_MAP.md", source_tables(source_map))
+    fill_blocks(out / "SOURCE_MAP.md", {
+        **source_tables(source_map), "levels": level_table(history, scores)})
     return "\n".join(table + [""] + cases)
