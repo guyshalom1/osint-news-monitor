@@ -172,6 +172,19 @@ With a dozen sources, one will catch two wars by accident. For each source the s
 - **Control:** the number of US military aircraft seen worldwide, to check that a rise is not just better reception.
 - **Known blind spots:** aircraft can switch their transponders off, and Israeli warplanes, which opened the June 2025 war, are not in the measure.
 
+### Weekly aircraft result, and the daily test it led to
+
+**Weekly result: the test failed.** No measure rang in the week before either war. One Wednesday of 105 has no file.
+
+**What it showed instead.** On 18 February 2026, ten days before the war, 33 US tankers were seen in Europe. The bar was 11, and no other Wednesday in two years passed 19. All three measures rang that day. It falls outside the 7-day window, and one day a week cannot show how long it lasted or how often such jumps lead nowhere.
+
+**Daily test, rules fixed on 1 January 2027 before any other day was counted, but after seeing the Wednesdays:**
+
+- Same archive, same three measures, every day from 1 January 2025 to 29 August 2026.
+- Alarm: the count is higher than on every one of the last 91 peacetime days that are at least two weeks old. Alarm days up to 7 days apart are one episode.
+- Reported: whether each measure rang within 7 days and within 14 days before each war, and how many episodes had no war within 14 days.
+- Because February 18 was already known, a hit in February 2026 proves little. The open questions are the false alarms and June 2025.
+
 ## Reproduce
 
 `osint-monitor backtest` rebuilds the chart and tables from `history/`. `tools/fetch_sources.py` downloads the series again from the original sites and lists any difference.
