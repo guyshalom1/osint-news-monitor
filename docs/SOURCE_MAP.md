@@ -12,6 +12,8 @@
 
 Each source is reduced to daily numbers and compared with its own last 90 peacetime days that end a week earlier, exactly as in [PROTOCOL.md](PROTOCOL.md) (robust z-score, war periods left out, at least 60 baseline days). A value for day D counts as public on D+1 at 07:00 UTC. The alarm level is the one that rings **at most twice a year on days before the first war**. It is never set using a war.
 
+**Amendment before any score was seen:** the z-score is not clipped at 5 here. With the clip, some sources reach the maximum more than twice a year and no level can be set.
+
 | Source | Daily measure |
 |---|---|
 | News: general, preparation | as already defined |
