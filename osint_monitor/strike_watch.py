@@ -1,4 +1,4 @@
-"""The strike watch: what the coverage looked like before two wars, and today.
+"""The strike watch: what the coverage looked like before each war, and today.
 
 Combines the reading (warning.py), its track record (backtest.py) and the
 frozen ledger into one state that the report, the brief and the forward log
@@ -20,7 +20,9 @@ import numpy as np
 from .backtest import (
     ALARM_BUDGET,
     EPISODE_GAP,
+    LATER_WARS,
     ROUND_OPENERS,
+    WARS,
     followed,
     last_known,
     scored_days,
@@ -88,6 +90,7 @@ class Watch:
     history: dict[date, tuple[float, float]] = field(repr=False)   # general, preparation
     episodes: list[tuple[date, date]] = field(repr=False, default_factory=list)
     articles: list[str] = field(default_factory=list)
+    war: LedgerEvent | None = None      # the war under way at the newest reading, if any
 
     @property
     def preparation_high(self) -> bool:
@@ -129,16 +132,19 @@ def build_watch(series: Mapping[str, DayCounts], ledger: Sequence[LedgerEvent],
 
     cases = []
     for e in ledger:
-        if e not in strikes and e.id not in CALLED_OFF:
+        if e not in strikes and e.id not in (*CALLED_OFF, *LATER_WARS):
             continue
         p, g = last_known(preparation, e), last_known(general, e)
         if p and g:
-            kind = ("war" if e in openers else "limited" if e in strikes else "called_off")
+            kind = ("war" if e.id in WARS else "limited" if e in strikes else "called_off")
             cases.append(Case(e.id, e.label, kind, p, g))
     cases.sort(key=lambda c: c.preparation.day)
 
     now = max(preparation.keys() & general.keys())
     past = [d for d in preparation if d in general and d < now]
+    today = preparation[now].stamp.date()
+    war = next((e for e in ledger
+                if e.id in WARS and e.start.date() <= today <= e.end.date()), None)
     return Watch(
         preparation=preparation[now], general=general[now],
         preparation_pct=percentile(preparation[now].index, [preparation[d].index for d in past]),
@@ -147,7 +153,7 @@ def build_watch(series: Mapping[str, DayCounts], ledger: Sequence[LedgerEvent],
         track=Track(days[0], days[-1], len(every), hits(every), len(quiet), len(loud), hits(loud)),
         cases=cases,
         history={d: (general[d].index, preparation[d].index) for d in [*past, now]},
-        episodes=[(g[0], g[-1]) for g in every], articles=list(articles))
+        episodes=[(g[0], g[-1]) for g in every], articles=list(articles), war=war)
 
 
 # --- wording ------------------------------------------------------------------------
@@ -155,11 +161,16 @@ def build_watch(series: Mapping[str, DayCounts], ledger: Sequence[LedgerEvent],
 def bottom_line(w: Watch) -> str:
     """The one sentence a reader takes away."""
     t = w.track
+    if w.war:
+        return (f"A war with Iran opened on {w.war.start.day} {w.war.start:%B %Y} (UTC) and is "
+                "under way. This section is built for the time before a war, so its readings "
+                "now are not a warning measure.")
     if not w.preparation_high:
         level = ("above its alarm level" if w.general_high else
                  "just under its alarm level" if w.general_pct >= 85 else "not alarmed")
-        return ("The surge in reports of evacuations and force movements that came before both "
-                "wars with Iran is not in the coverage now. General coverage is "
+        return ("The surge in reports of evacuations and force movements that came before the "
+                "wars of June 2025 and February 2026 is not in the coverage now. It was missing "
+                "before the war of January 2027 too. General coverage is "
                 f"{level} (percentile {w.general_pct}). Neither measure has separated wars from "
                 "false alarms, so this is not reassurance.")
     if w.general_high:
@@ -167,26 +178,28 @@ def bottom_line(w: Watch) -> str:
                 f"alarm. In {t.loud_episodes} past episodes that looked like this, "
                 f"{t.loud_before_war} were followed by war within a week.")
     return ("Reports of evacuations and force movements are surging while general coverage is "
-            "below its alarm level. This is how coverage looked before both wars. It also looked "
-            f"like this in {t.quiet_episodes - t.before_war} episodes that led to no war.")
+            "below its alarm level. This is how coverage looked before two of the three "
+            f"wars. It also looked like this in {t.quiet_episodes - t.before_war} episodes that "
+            "led to no war.")
 
 
 def record(w: Watch) -> str:
     t = w.track
     return (f"Track record, {t.first:%B %Y} to {t.last:%B %Y}: the preparation measure rang in "
             f"{t.episodes} separate episodes. {t.before_war} were followed within a week by a war "
-            f"with Iran, {t.episodes - t.before_war} were not. There were two wars, and it rang "
-            "before both.")
+            f"with Iran, {t.episodes - t.before_war} were not. It rang before the wars of June "
+            "2025 and February 2026. It did not ring before the third, in January 2027, which "
+            "opened after scoring ended.")
 
 
 LIMITS = [
-    "Two wars are two cases. This is a documented comparison, not a statistical forecast, and "
-    "it gives no date and no percentage for a third.",
+    "Three wars are three cases. This is a documented comparison, not a statistical forecast, "
+    "and it gives no date and no percentage for another.",
     "The preparation measure was defined after the first index had failed, on the same events. "
     "It is a hypothesis under test in the forward log.",
     "It was a coin flip in the backtest (AUC 0.52), and it rings about seven times a year.",
-    "US carriers, tankers and fighters are already in the region. A third round could open "
-    "without a new wave of deployments for the media to report.",
+    "A war can open without a surge in these reports. The war of January 2027 did: US forces "
+    "were already in the region.",
     "Undisclosed low-level strikes were reported from September 2026 on. They are treated as "
     "background, and they mean that recent months are not a clean baseline.",
     "The measure reads English words in article addresses. On ordinary days most matches have "
@@ -197,11 +210,14 @@ LIMITS = [
 def past_and_present(w: Watch) -> list[tuple[str, str, date, float, float, float]]:
     """Table rows: label, outcome, coverage through, preparation share, both z-scores."""
     outcome = {"war": "war", "called_off": "no strike", "limited": "strike, no war"}
-    rows = [(c.label, outcome[c.kind], c.preparation.day, c.preparation.raw["preparation"],
+    later = {c.id for c in w.cases} & set(LATER_WARS)
+    rows = [(c.label, "war, not scored" if c.id in later else outcome[c.kind],
+             c.preparation.day, c.preparation.raw["preparation"],
              c.preparation.index, c.general.index)
             for kind in ("war", "called_off", "limited") for c in w.cases if c.kind == kind]
     p = w.preparation
-    return [*rows, ("Now", "open", p.day, p.raw["preparation"], p.index, w.general.index)]
+    return [*rows, ("Now", "war under way" if w.war else "open", p.day, p.raw["preparation"],
+                    p.index, w.general.index)]
 
 
 def load_signs(path: str | Path) -> dict[tuple[str, str], dict[str, str]]:
@@ -224,7 +240,7 @@ def watch_lines(w: Watch) -> list[str]:
         f"- {record(w)}",
         f"- Coverage through {p.day}, compared with {p.baseline[0]} to {p.baseline[1]}, "
         "without war periods.", "",
-        "![Before two wars and now](strike_watch.png)", "",
+        "![Before three wars and now](strike_watch.png)", "",
         "| Case | What followed | Coverage through | Preparation share | Preparation | General |",
         "|---|---|---|---|---|---|",
     ]

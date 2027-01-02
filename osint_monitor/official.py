@@ -1,6 +1,7 @@
 """Official notices: acts by governments, read at the source.
 
-A departure order was public before both wars with Iran. The media measure sees
+A departure order was public before the wars of June 2025 and February 2026, and a
+staff withdrawal hours before the war of January 2027. The media measure sees
 it only through coverage, so this module reads the notices themselves: the US
 State Department's advisories, the UK's travel advice and the IAEA's news feed.
 Nothing here is scored. A notice is a fact with a date and a link.

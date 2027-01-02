@@ -5,46 +5,55 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Can open sources show that a war with Iran is coming? I started with news. Two measures were tested on the nine strikes since 2023 that broke at least 14 days of quiet, two of which opened wars. Neither told wars from false alarms. Then I put 13 sources through one exam, from news and Wikipedia searches to oil, the shekel, GPS jamming and Iran's internet. Twelve did not warn of both wars; the one that did was built with hindsight and failed elsewhere. US military aircraft, tested last, were the clearest sign: visible before the war the US helped open, not before the one Israel opened alone. One case each does not make that a rule. My conclusion so far: these sources can show a crisis, not that a war is about to open. This repository shows the tests, the false alarms, and what an analyst can still say.**
+**Can open sources show that a war with Iran is coming? Three have opened since June 2025: in June 2025, in February 2026, and on the night of 1 January 2027, while this project was running.**
 
-This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to June 2025 and February 2026. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
+**I tested news coverage, then 13 open sources under one set of rules, from Wikipedia searches to oil, GPS jamming and Iran's internet, and then US military aircraft. No measure warned of all three wars. The best ones rang before one or two, and far more often before nothing: reports of evacuations and force movements surged 63 times since 2018, and a war opened within a month of 3 of those waves. Before January 2027 every automatic measure was silent. A [written assessment](docs/ASSESSMENT.md), published a day before the strikes, said the forces were in place and a broad strike was openly being weighed, and that open sources could not show whether the decision had been made.**
+
+**My conclusion: an alarm is a reason to start checking, not an answer. This repository shows the tests, the false alarms, the miss, and what an analyst can still say.**
+
+**Newest: [what was visible before the January 2027 war, and what was missed](docs/THIRD_WAR.md).**
+
+This tool watches how Iran is covered across open sources, writes a daily analytic brief, and shows today's coverage next to the run-up to all three wars. It publishes its false alarms with its hits. It runs unattended every 6 hours on GitHub Actions.
 
 I am Guy Shalom, a Government, Diplomacy and Strategy student. I built this independently, for my own open-source research.
 
 ## The answer in one chart
 
-![Reports of evacuations and force movements before two wars and now](docs/run_up.png)
+![Reports of evacuations and force movements in the 30 days before three wars](docs/run_up.png)
 
-*30 December 2026. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/run_up.png), rebuilt daily.*
+*Data to 1 January 2027. [Live version](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/run_up.png), rebuilt daily.*
 
-Reports of evacuations and force movements did rise before both wars. They also rose in 58 other episodes that led to none, so they tell an analyst **when to look, not what will happen**.
+Reports of evacuations and force movements rose before the first two wars and not before the third. They also rose in 58 scored episodes that led to none, so they tell an analyst **when to look, not what will happen**. Silence is not reassurance either.
 
-| | June 2025 war | 2026 war | Five crises without a strike |
-|---|---|---|---|
-| Reports of preparation | Jumped, 1 day ahead | Elevated on and off for weeks | High in 3 of 5 |
-| General coverage score: volume, tone, talks | Near normal | Near normal: very high volume, cancelled out by record coverage of talks | High in 3 of 5 |
+| | June 2025 war | February 2026 war | January 2027 war | Five crises without a strike |
+|---|---|---|---|---|
+| Reports of preparation | Jumped, 1 day ahead | Elevated on and off for weeks | No rise: percentile 8 | High in 3 of 5 |
+| General coverage score: volume, tone, talks | Near normal | Near normal: very high volume, cancelled out by record coverage of talks | Raised, below the alarm level: percentile 83 | High in 3 of 5 |
+
+The first four points below were scored on data to August 2026, by rules fixed in advance, and have not been changed since. The January 2027 war is shown next to them, not scored.
 
 1. **The score chosen in advance failed.** It caught 1 of 9 strikes with 42 false alarms. Its AUC, the chance of ranking a pre-strike day above an ordinary one, was 0.46; a coin flip is 0.50.
 2. **Preparation reports failed the same test** (AUC 0.52).
-3. **Learning from the false alarms helped, but not enough.** A sign built by elimination, official staff leaving the region, cut 58 false alarms to 7 and still caught both wars. Applied unchanged to openings in Ukraine, Lebanon, Venezuela, Cuba, Pakistan, Yemen and Karabakh, it caught 1 of 9.
-4. **Coverage of talks peaked before both wars.** That does not mean talks are a bad sign: a peak may be the attempt to prevent the war. Of 6 such peaks since 2018, 2 were followed by the opening of a war within 60 days.
-5. **Nothing here can date a third war.** Two cases give no percentage, and US forces are already in the region.
+3. **Learning from the false alarms helped, but not enough.** A sign built by elimination, official staff leaving the region, cut 58 false alarms to 7 and still caught the first two wars. Applied unchanged to openings in Ukraine, Lebanon, Venezuela, Cuba, Pakistan, Yemen and Karabakh, it caught 1 of 9. It was silent before January 2027.
+4. **Coverage of talks peaked before the first two wars.** That does not mean talks are a bad sign: a peak may be the attempt to prevent the war. Of 6 such peaks since 2018, 2 were followed by the opening of a war within 60 days.
+5. **The third war came without a media alarm.** US forces were already in the region, so there was little new for the media to report. Three cases still give no percentage and no date for another.
+6. **Most alarms led nowhere.** Of 63 waves of preparation reports since 2018, 3 came within a month before a war, 17 around other real tension, and 43 around nothing in the event list. [The count](docs/THIRD_WAR.md#63-alarms-three-before-a-war)
 
 ## Beyond the news: 13 open sources
 
-![Thirteen sources before two wars, once the wars had begun, and before five crises without a strike](docs/source_map.png)
+![Thirteen sources before three wars, once the first two had begun, and before five crises without a strike](docs/source_map.png)
 
-Same alarm budget for every source. June 2025 was close to silent. February 2026 was visibly tense, but not more than in other weeks that led nowhere. European airspace warnings came out on the day each war began, and a prediction market gave a US strike by 28 February 16.5% the day before. [Full source map](docs/SOURCE_MAP.md).
+Same alarm budget for every source. June 2025 was close to silent. February 2026 was visibly tense, but not more than in other weeks that led nowhere. Before January 2027 none of the 13 rang. European airspace warnings came out on the day each of the first two wars began, and a prediction market gave a US strike by 28 February 16.5% the day before. [Full source map](docs/SOURCE_MAP.md).
 
 ![US tankers and heavy transports seen per day, with the alarm level and the wars](docs/aircraft.png)
 
-**The clearest sign came from US military aircraft.** On 18 February 2026, 33 US tankers were seen over Europe. The highest of the 91 baseline days was 13, and the earlier peacetime maximum was 21. The war began ten days later. The same measure rang twice in 2025 with no war after it, and was silent before June 2025. Aircraft data: [adsb.lol](https://www.adsb.lol) (ODbL).
+**The clearest sign came from US military aircraft.** On 18 February 2026, 33 US tankers were seen over Europe. The highest of the 91 baseline days was 13, and the earlier peacetime maximum was 21. The war began ten days later. The same measure rang twice in 2025 with no war after it, and was silent before June 2025. It was silent before January 2027 too, with data to 30 December. That week trackers reported 14 US tankers crossing the Atlantic, some with transponders off. Aircraft data: [adsb.lol](https://www.adsb.lol) (ODbL).
 
-**What an analyst can still say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and the signposts that would change it.
+**What an analyst could say:** [Is a third war with Iran being prepared?](docs/ASSESSMENT.md), one page with competing explanations and signposts, written on 31 December 2026, a day before the war. Its outcome is noted at the top.
 
-**What is worth watching at the source:** departure orders were public before both wars, so every run reads the US travel advisories, UK travel advice for 11 countries and IAEA news directly.
+**What is worth watching at the source:** departure orders were public before the first two wars, and the UK withdrew its staff from Iran five hours before the third. Every run reads the US travel advisories, UK travel advice for 11 countries and IAEA news directly.
 
-More: [results, corrections and limits](docs/BACKTEST.md), [the rules, fixed before scoring](docs/PROTOCOL.md). From January 2027 every live reading is added to the `readings` branch, which is never rewritten. That is the only test without hindsight.
+More: [results, corrections and limits](docs/BACKTEST.md), [the rules, fixed before scoring](docs/PROTOCOL.md). From January 2027 every live reading is added to the `readings` branch, which is never rewritten. That is the only test without hindsight, and its first case was a miss: the reading written two hours before the January 2027 strikes was not alarmed.
 
 ## The brief
 
@@ -52,7 +61,7 @@ Every run writes a self-contained HTML brief, a PDF of it, and a Markdown report
 
 <p align="center"><img src="docs/brief.png" width="760" alt="The daily brief: bottom line, key judgments with confidence levels, what changed, coverage chart"></p>
 
-The screenshot is the brief of 31 December 2026. The charts below are live.
+The screenshot is the brief of 2 January 2027, the day after the third war opened. The charts below are live.
 
 ![Coverage per day](https://raw.githubusercontent.com/guyshalom1/osint-news-monitor/data/reports/latest/coverage.png)
 
@@ -86,7 +95,7 @@ flowchart LR
         EV["gdelt_events.py<br/>daily counts"]
         WARN["warning.py<br/>reading against peacetime"]
         BT["backtest.py<br/>frozen ledger, false alarms"]
-        SW["strike_watch.py<br/>two wars and now"]
+        SW["strike_watch.py<br/>three wars and now"]
     end
     FILES --> EV --> WARN --> SW
     WARN --> BT --> SW
@@ -234,7 +243,7 @@ osint_monitor/
   backtest.py        scoring against past strikes, with false alarms and exact intervals
   backtest_report.py writes docs/BACKTEST.md
   theaters.py        the narrow sign, tested on wars outside Iran
-  strike_watch.py    two wars and now: wording, record, append-only log
+  strike_watch.py    three wars and now: wording, record, append-only log
   watch_charts.py    its charts
   official.py        US and UK travel notices and IAEA news, read at the source
   regional.py        Hebrew, Arabic and Persian coverage, shown apart
@@ -262,12 +271,14 @@ Design, code and source research were done with AI assistance (Claude), includin
 
 Each came out of a result here and can be tested in the same way: rules first, then scores.
 
-1. **Do diplomatic departures measure fear of retaliation, not intent to attack?** They came before the wars with Iran and in Ukraine, where Western missions expected to be in danger, and not before US surprise strikes on Venezuela and Cuba. *Test:* classify a new list of openings by whether Western missions were exposed, before looking at coverage.
-2. **Is the pattern departures together with active talks?** Coverage of talks was unusually high before both wars with Iran, and lower in the false alarms checked. *Test:* fix the combined rule now and score it only on future events and other theaters.
+1. **Do diplomatic departures measure fear of retaliation, not intent to attack?** They came before the first two wars with Iran and in Ukraine, where Western missions expected to be in danger, and not before US surprise strikes on Venezuela and Cuba. *Test:* classify a new list of openings by whether Western missions were exposed, before looking at coverage.
+2. **Is the pattern departures together with active talks?** Coverage of talks was unusually high before the first two wars with Iran, and lower in the false alarms checked. In January 2027 Iran was refusing direct talks, so the pattern did not repeat. *Test:* fix the combined rule now and score it only on future events and other theaters.
 3. **Do talks prevent wars, or only come before them?** Talks are most intense when war is most likely, so a peak before a war may be prevention that failed, like finding many fire engines near large fires. *Test:* match crises by severity, using force movements and threats, then compare those with and without talks: how many opened into war, and how long it took. Coverage of talks must be separated from talks that took place.
 4. **Does news add anything to prediction markets?** *Test:* compare the date each first moved, on archived market prices, and whether coverage still adds information once the price is known.
 5. **Do local-language media move first?** *Test:* after a year of Hebrew, Arabic and Persian collection, compare the timing of the same story across languages.
-6. **What do called-off strikes have in common?** The ledger holds 17 near misses. *Test:* compare who called each one off, after what, and what was public that day.
+6. **What do called-off strikes have in common?** The ledger holds 17 near misses, the last of which ended in the January 2027 war. *Test:* compare who called each one off, after what, and what was public that day.
+
+7. **Do the last hours say more than the last weeks?** Before January 2027 the clearest signs were a staff withdrawal notice and a prediction market price, hours ahead. *Test:* read both by the hour, with rules fixed first, and count how often they move and nothing follows.
 
 Smaller improvements: a second person labeling the samples, and story grouping by meaning instead of shared headline words.
 

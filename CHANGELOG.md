@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- **Source map**: 13 open sources (news, Wikipedia, oil, shekel, GPS jamming, Iranian internet) under one alarm budget, plus airspace warnings and prediction markets. Only one rang before both wars, and it was built with hindsight. [docs/SOURCE_MAP.md](docs/SOURCE_MAP.md).
+- **January 2027 war**: the measures read under unchanged rules. None rang. [docs/THIRD_WAR.md](docs/THIRD_WAR.md).
+- **Three wars everywhere**: the event ledger, sign matrix, charts, tables, live report and brief now include the war that opened on 1 January 2027. It is shown, not scored: the frozen backtest counts are unchanged. While a war is under way the report says so instead of comparing today with a run-up, and war days stay out of the baseline.
+- **What followed each alarm**: 63 waves of preparation reports since 2018 compared with the ledger (`waves.py`), and a 30-day version of the test. Exploratory.
+- **Source map**: 13 open sources (news, Wikipedia, oil, shekel, GPS jamming, Iranian internet) under one alarm budget, plus airspace warnings and prediction markets. Only one rang before the wars of June 2025 and February 2026, and it was built with hindsight. [docs/SOURCE_MAP.md](docs/SOURCE_MAP.md).
 - **US military aircraft**: tankers and heavy transports counted daily for 20 months from the adsb.lol archive. All three measures rang in the fortnight before February 2026, none before June 2025.
 
 ## 1.1.0 (2026-12-31)

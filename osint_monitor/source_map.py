@@ -18,7 +18,7 @@ from statistics import mean, median
 
 import matplotlib.pyplot as plt
 
-from .backtest import HORIZON, ROUND_OPENERS, followed, scored_days
+from .backtest import HORIZON, ROUND_OPENERS, WARS, followed, scored_days
 from .gdelt_events import load_series
 from .report import GRID, INK, MUTED, SURFACE
 from .strike_watch import CALLED_OFF, spans
@@ -210,7 +210,7 @@ def score_sources(history: Path, a_year: float = ALARMS_A_YEAR,
             name, family, scored[0], level, rang,
             before={i: rings(rang, events[i])
                     if any(in_week_before(d, events[i].start) for d in x) else None
-                    for i in (*ROUND_OPENERS, *CALLED_OFF)},
+                    for i in (*WARS, *CALLED_OFF)},
             after={e.id: during(e) for e in openers},
             peak={e.id: peak(e) for e in openers},
             false_alarms=sum(map(no_war_after, episodes)) / (len(scored) / 365.25),
@@ -234,8 +234,9 @@ def score_sources(history: Path, a_year: float = ALARMS_A_YEAR,
 
 
 LABELS: Sequence[tuple[str, str]] = (
-    ("S07", "June\n2025"), ("S09", "Feb\n2026"), ("N01", "June\n2019"), ("N02", "Jan\n2020"),
-    ("N06", "May\n2025"), ("N07", "Jan\n2026"), ("N08", "Apr\n2026"))
+    ("S07", "June\n2025"), ("S09", "Feb\n2026"), ("S39", "Jan\n2027*"),
+    ("N01", "June\n2019"), ("N02", "Jan\n2020"), ("N06", "May\n2025"),
+    ("N07", "Jan\n2026"), ("N08", "Apr\n2026"))
 
 
 def make_source_chart(m: SourceMap, path: Path) -> None:
@@ -248,9 +249,9 @@ def make_source_chart(m: SourceMap, path: Path) -> None:
 
     def was(event: str, side: str) -> Callable[[SourceResult], bool | None]:
         return lambda r: (r.before if side == "before" else r.after)[event]
-    for x, (event, label) in zip((0.0, 1.0, 5.0, 6.0, 7.0, 8.0, 9.0), LABELS):
-        columns.append((x, label, war if event in ROUND_OPENERS else crisis, was(event, "before")))
-    for x, (event, label) in zip((2.5, 3.5), LABELS[:2]):
+    for x, (event, label) in zip((0.0, 1.0, 2.0, 6.0, 7.0, 8.0, 9.0, 10.0), LABELS):
+        columns.append((x, label, war if event in WARS else crisis, was(event, "before")))
+    for x, (event, label) in zip((3.5, 4.5), LABELS[:2]):
         columns.append((x, label, "#6b6a64", was(event, "after")))
     rows = len(m.sources)
     for y, r in enumerate(m.sources):
@@ -258,30 +259,31 @@ def make_source_chart(m: SourceMap, path: Path) -> None:
         for x, _, color, value in columns:
             hit = value(r)
             if hit is None:
-                ax.text(x, y, "partial" if x in (2.5, 3.5) else "no data", ha="center",
+                ax.text(x, y, "partial" if x in (3.5, 4.5) else "no data", ha="center",
                         va="center", fontsize=7.5, color=MUTED, backgroundcolor=SURFACE)
             else:
                 ax.scatter([x], [y], s=190, color=color if hit else SURFACE,
                            edgecolor=color if hit else "#c9c8c1", linewidth=1.4, zorder=3)
-        ax.text(10.6, y, f"{r.false_alarms:.1f}", ha="center", va="center", fontsize=10, color=INK)
+        ax.text(11.6, y, f"{r.false_alarms:.1f}", ha="center", va="center", fontsize=10, color=INK)
     for x, label, _, _ in columns:
         ax.text(x, -0.75, label, ha="center", va="bottom", fontsize=9, color=INK)
-    for x, title, color in ((0.5, "Week BEFORE\na war", war),
-                            (3.0, "Once the war\nhad begun", "#6b6a64"),
-                            (7.0, "Week before a crisis\nthat ended without a strike", crisis),
-                            (10.6, "False alarms\na year", INK)):
+    for x, title, color in ((1.0, "Week BEFORE\na war", war),
+                            (4.0, "Once the war\nhad begun", "#6b6a64"),
+                            (8.0, "Week before a crisis\nthat ended without a strike", crisis),
+                            (11.6, "False alarms\na year", INK)):
         ax.text(x, -1.75, title, ha="center", va="bottom", fontsize=10, color=color,
                 fontweight="bold")
     ax.set_yticks(range(rows), [r.name for r in m.sources], fontsize=10, color=INK)
     ax.set_ylim(rows - 0.4, -2.9)
-    ax.set_xlim(-0.6, 11.2)
+    ax.set_xlim(-0.6, 12.2)
     ax.set_xticks([])
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
     fig.text(0.012, 0.015,
              "Filled: the source rang. Same alarm budget for all, set on the years before June "
              "2025: at most two a year. Staff reports use a raw share; general news is clipped.\n"
-             "\"Official staff leaving\" was designed knowing both wars. "
+             "* Opened after scoring ended: shown, not scored. \"Official staff leaving\" "
+             "was designed knowing the first two wars. "
              "Data: GDELT, Wikimedia, FRED, Bank of Israel, GPSJAM, IODA.",
              fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.055, 1, 1))
@@ -305,13 +307,15 @@ def source_tables(m: SourceMap) -> Mapping[str, list[str]]:
     """Markdown tables for docs/SOURCE_MAP.md."""
     def mark(value: bool | None) -> str:
         return "partial data" if value is None else "**rang**" if value else "silent"
-    sources = ["| Source | Since | Before June 2025 | Before Feb 2026 | After each war began | "
+    sources = ["| Source | Since | Before June 2025 | Before Feb 2026 | "
+               "Before Jan 2027, not scored | After June 2025, Feb 2026 began | "
                "Crises without a strike | False alarms a year | "
-               "Week before, percentile (2025, 2026) |", "|---|---|---|---|---|---|---|---|"]
+               "Week before, percentile (2025, 2026) |", "|---|---|---|---|---|---|---|---|---|"]
     for r in m.sources:
         seen = [r.before[i] for i in CALLED_OFF if r.before[i] is not None]
         sources.append(
             f"| {r.name} | {r.since:%Y-%m} | {mark(r.before['S07'])} | {mark(r.before['S09'])} | "
+            f"{mark(r.before['S39'])} | "
             f"{mark(r.after['S07'])}, {mark(r.after['S09'])} | {sum(map(bool, seen))} of "
             f"{len(seen)} | {r.false_alarms:.1f} | {r.peak['S07']}, {r.peak['S09']} |")
     families = ["| Kinds of source ringing in the same week | Share of days | Episodes | "

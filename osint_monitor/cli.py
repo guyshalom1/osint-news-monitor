@@ -25,7 +25,7 @@ from typing import Any
 from . import __version__, entities, evaluate
 from .analyzer import analyze, compare_countries
 from .assessment import build_assessment
-from .backtest import ROUND_OPENERS
+from .backtest import WARS
 from .backtest_report import backtest_report
 from .brief import make_brief
 from .collector import collect, connect, prune
@@ -37,7 +37,7 @@ from .regional import regional_lines, regional_summary
 from .report import make_report, update_readme
 from .sources import REGIONAL_FEEDS, SOURCES
 from .strike_watch import Watch, append_log, build_watch, load_signs, watch_lines
-from .warning import load_ledger, onsets
+from .warning import load_ledger
 from .watch_charts import make_run_up_chart, make_watch_chart
 
 log = logging.getLogger("osint_monitor")
@@ -115,7 +115,7 @@ def strike_watch(history: Path, out: Path, now: datetime) -> Watch | None:
             save_series(history / "iran_daily.csv", series)
         watch = build_watch(series, ledger, articles.get(max(series), []))
         out.mkdir(parents=True, exist_ok=True)
-        openers = [e for e in onsets(ledger) if e.id in ROUND_OPENERS]
+        openers = [e for e in ledger if e.id in WARS]
         make_run_up_chart(watch, series, openers, out / "run_up.png")
         make_watch_chart(watch, series, openers, out / "strike_watch.png")
         return watch

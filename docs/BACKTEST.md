@@ -2,6 +2,8 @@
 
 Results of the backtest defined in [PROTOCOL.md](PROTOCOL.md). The rules, the event list and the scored days were committed before the scores (`5d48a91`). `osint-monitor backtest` reproduces every number here from `history/`.
 
+**Update, 2 January 2027.** A third war opened on 1 January 2027. It came after scoring ended, so it is not in the counts on this page; where the text says "both wars" it means June 2025 and February 2026. Neither measure rang before the third: reports of preparation were at the 8th percentile and general coverage at the 83rd, below its alarm level. Details: [THIRD_WAR.md](THIRD_WAR.md).
+
 ## Answer
 
 **Following open media is not enough to know that a war is about to open.** Three measures were tried. Two failed on Iran, and the third looked promising there and failed on other wars.
@@ -10,17 +12,19 @@ Results of the backtest defined in [PROTOCOL.md](PROTOCOL.md). The rules, the ev
 
 **Reports of preparation** (evacuations, force movements, airspace) rang before both wars, and in 58 other episodes: AUC 0.52, a coin flip. Scored on the two wars alone it reaches 0.63, still inside chance (p = 0.23). The word list was written knowing how both wars began, so its two hits are partly built in.
 
-The honest use of the second measure is to tell an analyst when to look. Two wars cannot support a percentage or a date for a third.
+The honest use of the second measure is to tell an analyst when to look. Two wars could not support a percentage or a date for a third, and the third opened without this alarm.
 
-![Before two wars and now](strike_watch.png)
+![Before three wars and now](strike_watch.png)
 
-## The two run-ups
+## The run-ups
 
 **June 2025.** Israel struck on 12 June at about 23:45 UTC. Until 10 June there were 0 to 9 preparation articles a day in the GDELT file, almost none of them about a strike on Iran. On 11 June there were 43, led by the order to move non-essential staff out of the Baghdad embassy. That file was public on 12 June at 07:00 UTC, about 17 hours before the first strike. US-Iran talks were on the calendar for 15 June. The warning was one day of coverage and essentially one story.
 
 **February 2026.** The US and Israel struck on 28 February at 06:15 UTC. Preparation reports were elevated on and off from 11 January, through the crisis over the killing of protesters. The last episode began on 13 February with 116 articles, when a second carrier was ordered to the region. It continued through the 10 to 15 day ultimatum (19 February), the order to leave the Beirut embassy (23 February) and the departure of staff from Israel (27 February). The start date depends on how episodes are grouped: with a 10-day gap instead of 7 there is one episode, beginning 48 days before the war, instead of a false alarm followed by a hit.
 
-**The composite read ordinary before both wars, for different reasons.** In June 2025 volume and tone were near normal. In February 2026 Iran's share of coverage was in the top 5% since 2018, but record coverage of talks cancelled it out in the average. The three months with the highest share of articles on talks are February 2026, April 2025 and May 2025: talks were on the calendar before both wars. This does not show that talks are a bad sign, see the next paragraph.
+**January 2027, not scored.** The US and Israel struck on 1 January at about 22:10 UTC. In the last 30 days preparation reports stayed between 0% and 5% of articles on Iran and never reached the alarm level. US carriers, tankers and fighters were already in the region, so there was little new deployment to report. General coverage was raised in the last days of December without ringing in the live log.
+
+**The composite read ordinary before the first two wars, for different reasons.** In June 2025 volume and tone were near normal. In February 2026 Iran's share of coverage was in the top 5% since 2018, but record coverage of talks cancelled it out in the average. The three months with the highest share of articles on talks are February 2026, April 2025 and May 2025: talks were on the calendar before both wars. This does not show that talks are a bad sign, see the next paragraph.
 
 **A peak in talks may be the attempt to prevent a war.** A quick look, made after the results and not scored: in the 30 days before both wars the share of articles on talks was at the 96th and 99th percentile since 2018. Before the five crises that ended without a strike it was at the 74th, 61st, 98th, 37th and 88th. So most of those crises did not end behind an unusual peak in talks. The exception is May 2025, when Trump held Israel back because of the talks, and war came two weeks later: there talks delayed it. Counted the other way, talks peaked 6 times since 2018 and a war opened within 60 days of 2 of them. These numbers cannot say whether talks prevented anything, because nobody knows what would have happened without them.
 
@@ -31,6 +35,7 @@ The honest use of the second measure is to tell an analyst when to look. Two war
 |---|---|---|---|---|---|
 | June 2025 war | war | 2025-06-11 | 4.3% | +3.9 | +0.2 |
 | 2026 war | war | 2026-02-26 | 6.2% | +2.6 | -0.5 |
+| January 2027 war | war, not scored | 2026-12-31 | 0.6% | -1.0 | +0.9 |
 | June 2019, strike called off | no strike | 2019-06-19 | 7.3% | +3.7 | +2.0 |
 | January 2020, after Soleimani | no strike | 2020-01-07 | 6.2% | +4.7 | +2.1 |
 | May 2025, Trump holds Israel back | no strike | 2025-05-27 | 0.5% | -0.9 | -1.1 |
@@ -110,12 +115,12 @@ One explanation, thought of after the result: the sign may measure fear of retal
 
 ## Limits
 
-- Two wars. Nothing here is a probability.
+- Two scored wars, and a third that the measures missed. Nothing here is a probability.
 - **Undisclosed strikes.** US media reported unannounced low-level strikes on the Iranian coast from September 2026. The project is about the opening of a broad war, so they are treated as background, but scoring stops at 30 August 2026 because later days cannot be labeled quiet.
-- **Forces already in place.** US carriers and tankers never left after 2026. A third round could open with nothing new to report.
+- **Forces already in place.** US carriers and tankers never left after 2026. A third round could open with little new to report. In January 2027 one did.
 - The labels, the event list and the matrix were compiled with AI assistance in one pass, with sources on every row. Some sources were read as search extracts. `history/events.csv` marks the confidence of each row.
 - GDELT sees what is online and indexed. Hebrew, Persian and Arabic outlets are in it, but the word list is English.
 
 ## What would change this
 
-The forward log (branch `readings`, from January 2027) records every reading, one commit each, never rewritten. It is scored against one target, set in advance: a multi-site strike on Iranian land, acknowledged by the US or Israel, on a named date.
+The forward log (branch `readings`, from January 2027) records every reading, one commit each, never rewritten. It is scored against one target, set in advance: a multi-site strike on Iranian land, acknowledged by the US or Israel, on a named date. The first such strike came on 1 January 2027. The last reading before it, written at 19:56 UTC that day, was not alarmed.

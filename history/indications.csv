@@ -27,6 +27,13 @@ S09,deadline,present,2026-02-19,9,Trump gives Iran 10-15 days for a deal.,https:
 S09,trigger,absent,2026-02-03,25,Nearest incident is outside the 14 days: US jet downed an Iranian drone near a carrier on 3 February.,https://www.dawn.com/news/1970843/us-shoots-down-iranian-drone-approaching-aircraft-carrier-official-says
 S09,talks,present,2026-02-26,2,Geneva round ends; technical talks announced for the following week in Vienna.,https://aljazeera.com/news/2026/2/26/us-iran-talks-conclude-claims-progress-few-details
 S09,iaea,present,2026-02-27,1,IAEA report: cannot verify whether enrichment is suspended.,https://pbs.org/newshour/world/un-nuclear-watchdog-says-its-unable-to-verify-whether-iran-has-suspended-all-uranium-enrichment
+S39,drawdown,present,2027-01-01,0,"UK announces at 17:05 UTC that its staff had been temporarily withdrawn from Iran, five hours before the strikes. The US order for Saudi Arabia dated from 23 October.",https://www.gov.uk/foreign-travel-advice/iran
+S39,airspace,absent,,,Closed only after the first explosions: Iraq from 22:57 and Iran from 23:08 UTC.,https://aerocorner.com/news/israel-iran-iraq-airspace-closed-us-israel-strikes
+S39,forces,present,2026-12-29,3,"Flight trackers report US tankers returning to Europe and the Middle East, some with transponders off.",https://geopolitiki.com/military/us-refuelling-tankers-return-europe-middle-east-trump-weighs-iran-strikes
+S39,deadline,present,2026-12-24,8,Trump: if Iran does not behave it will not be around very long. No dated deadline.,https://aljazeera.com/news/2026/12/25/as-trump-again-threatens-iran-what-are-the-wars-prospects-in-2027
+S39,trigger,present,2026-12-22,10,"IRGC claims missiles at a US Patriot site in Kuwait, 21-22 Dec.",https://aljazeera.com/amp/news/2026/12/22/irans-irgc-says-it-hits-us-patriot-missile-site-at-kuwait-military
+S39,talks,absent,2026-12-28,4,Iran rejects direct talks until sanctions and blockade end. Qatar and Oman still consulting.,https://jpost.com/middle-east/iran-news/article-919585
+S39,iaea,absent,,,Only a routine 90-day sanctions briefing.,https://securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/2026_12_forecast.pdf
 S23,drawdown,absent,2026-08-29,1,The opposite: US diplomats and families begin returning to Gulf embassies.,https://gulfnews.com/world/mena/us-diplomats-families-begin-return-to-middle-east-embassies-1.500656158
 S23,airspace,present,2026-08-28,2,"Standing FAA notices repeated in renewed advisories. Background condition during an easing trend, not a new warning.",https://civl.com/news/story/u-s-department-of-state-renews-level-3-travel-advisories-for-five-gulf-countries-db256fe1
 S23,forces,present,2026-08-20,10,"George Washington arrives to replace Lincoln. One-for-one rotation, not a build-up.",https://theguardian.com/us-news/2026/aug/20/uss-lincoln-washington-sailors-military
@@ -62,10 +69,3 @@ N16,deadline,present,2026-12-14,8,Trump: we may go offensive and just finish it 
 N16,trigger,present,2026-12-14,8,Iranian drone attack on Kuwait's Ali Al Salem base.,https://thehindu.com/news/international/irans-irgc-says-it-targeted-us-drone-communication-centre-in-kuwait/article71812954.ece
 N16,talks,absent,2026-12-15,7,No truce and no talks; Qatar said on 18 Dec that mediation continued.,https://movingpolygons.com/blog/iran-war-2026-map
 N16,iaea,absent,,,Only a routine 90-day sanctions briefing.,https://securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/2026_12_forecast.pdf
-NOW,drawdown,in_place,2026-10-23,,"Saudi Arabia: non-emergency US staff ordered out on 23 October, still in the advisory. No newer order found.",https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.sau.html
-NOW,airspace,not_found,,,"Only Etihad suspensions tied to the Houthi campaign, not to a strike on Iran.",
-NOW,forces,in_place,2026-12-31,,"Two carriers, about 250 land-based fighters, 195 tankers (down from 205 on 16 Dec); two more ships en route. No strategic bombers seen moving.",https://meforum.org/mef-reports/flash-brief-u-s-force-posture-in-the-middle-east-december-31-2026
-NOW,deadline,present,2026-12-24,7,Trump: if Iran does not behave it will not be around very long. No dated deadline.,https://aljazeera.com/news/2026/12/25/as-trump-again-threatens-iran-what-are-the-wars-prospects-in-2027
-NOW,trigger,present,2026-12-22,9,"IRGC claims missiles at a US Patriot site in Kuwait, 21-22 Dec.",https://aljazeera.com/amp/news/2026/12/22/irans-irgc-says-it-hits-us-patriot-missile-site-at-kuwait-military
-NOW,talks,absent,2026-12-28,3,Iran rejects direct talks until sanctions and blockade end. Qatar and Oman still consulting.,https://jpost.com/middle-east/iran-news/article-919585
-NOW,iaea,absent,,,Only a routine 90-day sanctions briefing.,https://securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/2026_12_forecast.pdf
