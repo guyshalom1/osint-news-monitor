@@ -1,43 +1,46 @@
 # Source map: which open sources could have seen the wars with Iran?
 
-Guy Shalom, 1 January 2027. Until now this project tested one kind of source, news. Before concluding that open sources cannot warn, the others had to take the same exam: what people look up, markets, GPS jamming, the internet in Iran, airspace warnings, prediction markets and US military aircraft.
+Guy Shalom, 1 January 2027, updated on 2 January after a third war opened. Until now this project tested one kind of source, news. Before concluding that open sources cannot warn, the others had to take the same exam: what people look up, markets, GPS jamming, the internet in Iran, airspace warnings, prediction markets and US military aircraft.
 
-![Thirteen sources before two wars, once the wars had begun, and before five crises without a strike](source_map.png)
+![Thirteen sources before three wars, once the first two had begun, and before five crises without a strike](source_map.png)
 
 ## Answer
 
-**I tested 13 open sources on two wars with Iran. Twelve did not warn of both. The one that did, official staff leaving, was built knowing both wars and caught 1 of 9 openings elsewhere. Under this rule, these sources did not tell in advance. US military aircraft, tested separately, gave the clearest sign of the February 2026 war and none of June 2025.**
+**I tested 13 open sources on the wars of June 2025 and February 2026. Twelve did not warn of both. The one that did, official staff leaving, was built knowing both wars and caught 1 of 9 openings elsewhere. Then a third war opened on 1 January 2027, and none of the 13 rang in the week before it. Under this rule, these sources did not tell in advance. US military aircraft, tested separately, gave the clearest sign of February 2026 and none of the other two.**
+
+The January 2027 war came after scoring ended. It is shown in the tables and charts, marked as not scored, and no count or alarm level was changed because of it. In the points below, "both wars" and "two wars" mean the two scored ones.
 
 1. **June 2025 was close to silent.** Only reports of staff leaving rang, a day ahead. Losses of Iranian internet networks were high (90th percentile) but below the alarm level.
 2. **February 2026 was visibly tense, but not exceptional.** Staff reports, oil volatility and the shekel rang. Six of the other ten were at or above the 75th percentile, a level any source reaches about 13 weeks a year.
 3. **Most of these sources do react to war.** Ten of 13 rang in the first week of at least one war, seven in both. This control was added after the main result. It shows they detect a war, not that they could detect preparations.
 4. **Agreement between sources marked crises, not war within a week.** Four kinds of source rang together twice: in April 2024, days before Iran's attack on Israel and Israel's reply, and in January 2026, a month before the war. Neither of the two wars opened within a week of them.
 5. **The finding rule set in advance was not met.** With 13 sources, 0.09 would be expected to catch both wars by luck alone. The bar was 0.05, before counting hindsight.
-6. **US aircraft movements were consistent with a build-up before February 2026.** Ten days before the February 2026 war, 33 US tankers were seen over Europe in one day. The highest of the 91 baseline days was 13, and the earlier peacetime maximum was 21. Before June 2025, a war Israel opened, nothing stood out. No measure caught both wars.
+6. **US aircraft movements were consistent with a build-up before February 2026.** Ten days before the February 2026 war, 33 US tankers were seen over Europe in one day. The highest of the 91 baseline days was 13, and the earlier peacetime maximum was 21. Before June 2025, a war Israel opened, nothing stood out. No measure caught both wars, and none rang before January 2027.
+7. **January 2027 was silent in every source.** Data ran to 31 December for most, 30 December for oil volatility, staff reports and aircraft, and 29 December for Brent. [What was visible elsewhere](THIRD_WAR.md).
 
 ## Every source
 
 <!-- sources:start -->
-| Source | Since | Before June 2025 | Before Feb 2026 | After each war began | Crises without a strike | False alarms a year | Week before, percentile (2025, 2026) |
-|---|---|---|---|---|---|---|---|
-| News: volume, tone, talks | 2018-03 | silent | silent | partial data, silent | 3 of 5 | 1.9 | 42, 21 |
-| News: reports of preparation | 2018-03 | silent | silent | **rang**, silent | 1 of 5 | 2.2 | 82, 80 |
-| News: official staff leaving | 2018-03 | **rang** | **rang** | **rang**, **rang** | 1 of 5 | 1.8 | 99, 99 |
-| Wikipedia: Iran | 2018-03 | silent | silent | **rang**, **rang** | 2 of 5 | 2.0 | 12, 60 |
-| Wikipedia: strike hardware | 2018-03 | silent | silent | **rang**, **rang** | 1 of 5 | 1.8 | 37, 79 |
-| Wikipedia (Hebrew): Home Front Command | 2018-03 | silent | silent | **rang**, **rang** | 0 of 5 | 1.8 | 37, 79 |
-| Wikipedia (Persian): Israel | 2018-03 | silent | silent | **rang**, silent | 1 of 5 | 2.2 | 25, 75 |
-| Oil price, 5-day change | 2018-03 | silent | silent | **rang**, **rang** | 0 of 5 | 2.0 | 76, 79 |
-| Oil volatility (OVX) | 2018-03 | silent | **rang** | **rang**, **rang** | 2 of 5 | 2.0 | 36, 86 |
-| Shekel, 5-day change | 2018-03 | silent | **rang** | silent, silent | 0 of 5 | 1.8 | 23, 94 |
-| GPS jamming: Iran and the Gulf | 2022-05 | silent | silent | **rang**, **rang** | 1 of 3 | 2.7 | 3, 80 |
-| GPS jamming: Israel and neighbors | 2022-05 | silent | silent | silent, **rang** | 1 of 3 | 2.4 | 37, 26 |
-| Internet: Iranian networks lost | 2022-04 | silent | silent | silent, silent | 1 of 3 | 1.8 | 90, 33 |
+| Source | Since | Before June 2025 | Before Feb 2026 | Before Jan 2027, not scored | After June 2025, Feb 2026 began | Crises without a strike | False alarms a year | Week before, percentile (2025, 2026) |
+|---|---|---|---|---|---|---|---|---|
+| News: volume, tone, talks | 2018-03 | silent | silent | silent | partial data, silent | 3 of 5 | 1.9 | 42, 21 |
+| News: reports of preparation | 2018-03 | silent | silent | silent | **rang**, silent | 1 of 5 | 2.2 | 82, 80 |
+| News: official staff leaving | 2018-03 | **rang** | **rang** | silent | **rang**, **rang** | 1 of 5 | 1.8 | 99, 99 |
+| Wikipedia: Iran | 2018-03 | silent | silent | silent | **rang**, **rang** | 2 of 5 | 2.0 | 12, 60 |
+| Wikipedia: strike hardware | 2018-03 | silent | silent | silent | **rang**, **rang** | 1 of 5 | 1.8 | 37, 79 |
+| Wikipedia (Hebrew): Home Front Command | 2018-03 | silent | silent | silent | **rang**, **rang** | 0 of 5 | 1.8 | 37, 79 |
+| Wikipedia (Persian): Israel | 2018-03 | silent | silent | silent | **rang**, silent | 1 of 5 | 2.2 | 25, 75 |
+| Oil price, 5-day change | 2018-03 | silent | silent | silent | **rang**, **rang** | 0 of 5 | 2.0 | 76, 79 |
+| Oil volatility (OVX) | 2018-03 | silent | **rang** | silent | **rang**, **rang** | 2 of 5 | 2.0 | 36, 86 |
+| Shekel, 5-day change | 2018-03 | silent | **rang** | silent | silent, silent | 0 of 5 | 1.8 | 23, 94 |
+| GPS jamming: Iran and the Gulf | 2022-05 | silent | silent | silent | **rang**, **rang** | 1 of 3 | 2.7 | 3, 80 |
+| GPS jamming: Israel and neighbors | 2022-05 | silent | silent | silent | silent, **rang** | 1 of 3 | 2.4 | 37, 26 |
+| Internet: Iranian networks lost | 2022-04 | silent | silent | silent | silent, silent | 1 of 3 | 1.8 | 90, 33 |
 <!-- sources:end -->
 
 The alarm level here is stricter than in [BACKTEST.md](BACKTEST.md): about two alarms a year instead of the top tenth of days. That is why reports of preparation rang before both wars there, with 58 false episodes, and are silent here.
 
-"After each war began" covers days 1 to 7 of the war. GDELT has no files for 14 June to 1 July 2025, so news is only partly covered there. The last column says how the highest score in the week before the war ranks among all weeks: 50 is ordinary.
+"After June 2025, Feb 2026 began" covers days 1 to 7 of the war. GDELT has no files for 14 June to 1 July 2025, so news is only partly covered there. The last column says how the highest score in the week before the war ranks among all weeks: 50 is ordinary.
 
 ## Would a looser rule have worked?
 
@@ -65,18 +68,18 @@ Five kinds of source: news, Wikipedia, markets, GPS, internet. Days since Februa
 | at least 5 | 0% | 0 | 0 of 2 |
 <!-- families:end -->
 
-## US military aircraft: clear before February 2026, silent before June 2025
+## US military aircraft: clear before February 2026, silent before the other two
 
 ![US tankers and heavy transports seen per day, with the alarm level and the wars](aircraft.png)
 
-Aircraft seen each day from 1 January 2025 to 29 August 2026, in the public adsb.lol archive. An alarm is a day higher than all of the last 91 peacetime days that are at least two weeks old. The table says whether an alarm was known within 7 or 14 days before each event.
+Aircraft seen each day from 1 January 2025, in the public adsb.lol archive. Days to 29 August 2026 are scored; the chart continues to 30 December 2026. An alarm is a day higher than all of the last 91 peacetime days that are at least two weeks old. The table says whether an alarm was known within 7 or 14 days before each event.
 
 <!-- aircraft:start -->
-| Measure | Before June 2025 | Before Feb 2026 | May 2025 crisis | Jan 2026 crisis | Apr 2026 crisis | Episodes with no war within 14 days | Lucky hit |
-|---|---|---|---|---|---|---|---|
-| US tankers in the Middle East | silent | **14 days** | silent | silent | not scored | 6 of 8 | 18% |
-| US heavy transports in the Middle East | silent | **7 days** | silent | silent | not scored | 3 of 4 | 14% |
-| US tankers in Europe | silent | **7 days** | silent | silent | not scored | 2 of 3 | 9% |
+| Measure | Before June 2025 | Before Feb 2026 | Before Jan 2027, not scored | May 2025 crisis | Jan 2026 crisis | Apr 2026 crisis | Episodes with no war within 14 days | Lucky hit |
+|---|---|---|---|---|---|---|---|---|
+| US tankers in the Middle East | silent | **14 days** | silent | silent | silent | not scored | 6 of 8 | 18% |
+| US heavy transports in the Middle East | silent | **7 days** | silent | silent | silent | not scored | 3 of 4 | 14% |
+| US tankers in Europe | silent | **7 days** | silent | silent | silent | not scored | 2 of 3 | 9% |
 <!-- aircraft:end -->
 
 "Lucky hit" is the share of scored days that had a false alarm in the 14 days before them. It was added after the result.
@@ -88,7 +91,9 @@ Aircraft seen each day from 1 January 2025 to 29 August 2026, in the public adsb
 - **It says "build-up", not "war in ten days".** Two of the three European episodes, and nine of the twelve in the Middle East, were not followed by a war within 14 days. Four of those nine came within 14 days before limited US strikes, in May and August 2026, which are not counted as wars here.
 - **June 2025 was silent.** On 11 June, the last day known before the war, 8 US tankers were in Europe, an ordinary number. On 16 June, with the war under way, there were 29. The United States joined five days later. War days are not scored, so this is an observation, not a hit.
 
-**Limits.** This is one war caught. The 18 February jump was already known from the weekly test when the daily rule was set, and the 14-day window was added then: the original 7-day window would have missed the jump itself. The count could be used from 19 February, nine days before the war. Transponders can be switched off: almost no US tankers were visible in the Middle East before the 2026 war, so small numbers ring there. After 18 February the European alarm level stood at 33, so that measure could hardly ring again. Tankers also cross Europe for exercises, rotations and support to Ukraine; purpose is not visible. Receiver coverage is uneven and changes, especially in the Middle East. Aircraft are identified by type code: 1% to 6% a month in these areas have none, and KC-46s share a code with other Boeing 767s. "Not scored" in the table means the crisis fell within two weeks after a war.
+- **January 2027 was silent.** On 30 December, the last day with data, there were 12 US tankers in the Middle East (alarm level 29), 3 heavy transports (14) and 8 tankers in Europe (33). Low-level US strikes were reported through the autumn, so this was not a peacetime period. Trackers reported 14 tankers crossing the Atlantic from 27 to 31 December, some with transponders off.
+
+**Limits.** This is one war caught of three. The 18 February jump was already known from the weekly test when the daily rule was set, and the 14-day window was added then: the original 7-day window would have missed the jump itself. The count could be used from 19 February, nine days before the war. Transponders can be switched off: almost no US tankers were visible in the Middle East before the 2026 war, so small numbers ring there. After 18 February the European alarm level stood at 33, so that measure could hardly ring again. Tankers also cross Europe for exercises, rotations and support to Ukraine; purpose is not visible. Receiver coverage is uneven and changes, especially in the Middle East. Aircraft are identified by type code: 1% to 6% a month in these areas have none, and KC-46s share a code with other Boeing 767s. "Not scored" in the table means the crisis fell within two weeks after a war.
 
 ## Airspace warnings: with the war, not before it
 
@@ -100,7 +105,7 @@ EASA, the European aviation safety agency, publishes conflict zone bulletins. It
 | [Middle East](https://www.easa.europa.eu/en/domains/air-operations/czibs/2025-02-r2) | 13 June 2025 | the war had begun hours earlier |
 | [Middle East](https://www.easa.europa.eu/en/domains/air-operations/czibs/2026-03-r14) | 28 February 2026 | the day the war began |
 
-Neither war had a new bulletin in the week before it. For bulletins before 2025 the pages show the date of the last revision, so no false alarm rate is given.
+Neither of these two wars had a new bulletin in the week before it. For bulletins before 2025 the pages show the date of the last revision, so no false alarm rate is given.
 
 ## Prediction markets: unsure, and as worried about the false alarm
 
@@ -116,7 +121,7 @@ With more time left, "by 31 March 2026" stood at 62% the day before the war. The
 
 ## What this does not prove
 
-- **Two wars.** A source that missed both could still catch a third, and the reverse.
+- **Three wars.** A source that missed all of them could still catch another, and the reverse: official staff leaving rang before the first two and not before the third.
 - **One way of asking.** Each source was reduced to a daily number. An analyst reading the same material could see more.
 - **Not every source.** Ships, satellite images and Israeli military activity are missing, and an Israeli opening is exactly what these sources did not show. The claim stays "these sources", not "open sources".
 

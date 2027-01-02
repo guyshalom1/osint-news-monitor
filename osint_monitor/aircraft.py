@@ -1,4 +1,4 @@
-"""US military aircraft before two wars with Iran (rules in docs/SOURCE_MAP.md).
+"""US military aircraft before the wars with Iran (rules in docs/SOURCE_MAP.md).
 
 Daily counts from the public adsb.lol archive. A count rings when it is higher than on every
 one of the last 91 peacetime days that are at least two weeks old. The first test used
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from .backtest import LAST_SCORED, ROUND_OPENERS
+from .backtest import LAST_SCORED, LATER_WARS, ROUND_OPENERS, WARS
 from .report import GRID, INK, MUTED, SURFACE
 from .warning import COOLDOWN, campaigns, load_ledger, published
 
@@ -92,9 +92,9 @@ def score_aircraft(history: Path, weekly: bool = False) -> list[AircraftResult]:
     results = []
     for key, name in MEASURES.items():
         counts = {d: n for d, n in table[key].items()
-                  if d <= LAST_SCORED and (not weekly or d.weekday() == 2)}
+                  if not weekly or d.weekday() == 2}
         bar = bars(counts, wars, BASE_WEEKS if weekly else BASE_DAYS)
-        scored = [d for d in sorted(bar) if at_peace(d, d, wars)]
+        scored = [d for d in sorted(bar) if d <= LAST_SCORED and at_peace(d, d, wars)]
         loud = [d for d in scored if counts[d] > bar[d]]
         episodes = group(loud)
         false = [e for e in episodes
@@ -106,6 +106,11 @@ def score_aircraft(history: Path, weekly: bool = False) -> list[AircraftResult]:
             seen = any(known_before(d, starts[i], FORTNIGHT) for d in scored)
             before[i] = (any(known_before(d, starts[i], WEEK) for d in loud),
                          any(known_before(d, starts[i], FORTNIGHT) for d in loud)) if seen else None
+        for i in LATER_WARS:        # shown, not scored: read on every day there is data for
+            days = [d for d in bar if known_before(d, starts[i], FORTNIGHT)]
+            over = [d for d in days if counts[d] > bar[d]]
+            before[i] = (any(known_before(d, starts[i], WEEK) for d in over),
+                         bool(over)) if days else None
         luck = sum(any(timedelta(0) < d - f <= FORTNIGHT for f in false_days) for d in scored)
         results.append(AircraftResult(name, counts, bar, scored, episodes, false, before,
                                       luck / len(scored)))
@@ -117,11 +122,12 @@ def aircraft_table(results: Sequence[AircraftResult]) -> list[str]:
         if rang is None:
             return "not scored"
         return "**7 days**" if rang[0] else "**14 days**" if rang[1] else "silent"
-    lines = ["| Measure | Before June 2025 | Before Feb 2026 | May 2025 crisis | Jan 2026 crisis | "
-             "Apr 2026 crisis | Episodes with no war within 14 days | Lucky hit |",
-             "|---|---|---|---|---|---|---|---|"]
+    lines = ["| Measure | Before June 2025 | Before Feb 2026 | Before Jan 2027, not scored | "
+             "May 2025 crisis | Jan 2026 crisis | Apr 2026 crisis | "
+             "Episodes with no war within 14 days | Lucky hit |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for r in results:
-        cells = [mark(r.before[i]) for i in (*ROUND_OPENERS, *CRISES)]
+        cells = [mark(r.before[i]) for i in (*ROUND_OPENERS, *LATER_WARS, *CRISES)]
         lines.append(f"| {r.name} | {' | '.join(cells)} | {len(r.false_alarms)} of "
                      f"{len(r.episodes)} | {100 * r.luck:.0f}% |")
     return lines
@@ -130,13 +136,18 @@ def aircraft_table(results: Sequence[AircraftResult]) -> list[str]:
 def make_aircraft_chart(results: Sequence[AircraftResult], history: Path, path: Path) -> None:
     """Daily counts, the alarm bar, and the wars."""
     wars = [(a, b) for a, b in campaigns(load_ledger(history / "events.csv"))
-            if date(2025, 1, 1) <= a <= LAST_SCORED]
+            if a >= date(2025, 1, 1)]
+    starts = [e.start.date() for e in load_ledger(history / "events.csv") if e.id in WARS]
     fig, axes = plt.subplots(len(results), 1, figsize=(11.5, 8.5), sharex=True)
     fig.patch.set_facecolor(SURFACE)
     for ax, r in zip(axes, results):
         ax.set_facecolor(SURFACE)
+        ax.axvspan(LAST_SCORED, max(r.counts), color="#efeee9", linewidth=0, zorder=0)
         for a, b in wars:
+            b = min(b, max(r.counts) + timedelta(days=3))
             ax.axvspan(a, max(b, a + timedelta(days=2)), color="#c0392b", alpha=0.13, linewidth=0)
+        for start in starts:
+            ax.axvline(start, color="#c0392b", linewidth=1.6)
         days = sorted(r.counts)
         ax.plot(days, [r.counts[d] for d in days], color=INK, linewidth=0.9)
         ax.step(sorted(r.bar), [r.bar[d] for d in sorted(r.bar)], where="mid", color=MUTED,
@@ -149,10 +160,12 @@ def make_aircraft_chart(results: Sequence[AircraftResult], history: Path, path: 
         ax.grid(axis="y", color=GRID, linewidth=0.8)
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.tick_params(length=0, colors=MUTED)
-    fig.text(0.012, 0.012, "Shaded: war or open strikes on Iran. Dashed: highest of the last 91 "
-             "peacetime days. Red dot: alarm within 14 days before a war. Blue dot: alarm, no war "
-             "followed.\nAlarms are not scored during wars or the 14 days after. Data: adsb.lol "
-             "(ODbL). Aircraft can switch their transponders off.", fontsize=8.5, color=MUTED)
+    fig.text(0.012, 0.012, "Red line: a war opens. Shaded: war or strikes on Iran. Dashed: "
+             "highest of the last 91 peacetime days. Gray: not scored. Red dot: alarm within "
+             "14 days before a war.\nBlue dot: alarm, no war followed. Alarms are not scored "
+             "during wars or the 14 days after. "
+             f"Data: adsb.lol (ODbL), to {max(results[0].counts)}. "
+             "Aircraft can switch their transponders off.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)

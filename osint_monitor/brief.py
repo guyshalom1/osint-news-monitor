@@ -147,8 +147,8 @@ def watch_context(watch: Watch | None, signs: Mapping[tuple[str, str], Mapping[s
     """The strike-watch section: headline, table, signs grid and limits."""
     if not watch:
         return None
-    cases = {"S07": "June 2025 war", "S09": "2026 war", "N07": "Jan 2026, no strike",
-             "N11": "Aug 2026, no strike", "NOW": "31 Dec 2026, open"}
+    cases = {"S07": "June 2025 war", "S09": "2026 war", "S39": "Jan 2027 war",
+             "N07": "Jan 2026, no strike", "N11": "Aug 2026, no strike"}
     grid = [(label, [dict((signs or {}).get((case, sign), {})) for case in cases])
             for sign, label in SIGNS.items()] if signs else []
     return {

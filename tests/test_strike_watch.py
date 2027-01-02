@@ -19,7 +19,8 @@ from osint_monitor.strike_watch import (
     run_up,
     watch_lines,
 )
-from osint_monitor.warning import load_ledger, onsets
+from osint_monitor.warning import ONGOING, load_ledger, onsets
+from osint_monitor.waves import wave_tables
 
 HISTORY = Path(__file__).parent.parent / "history"
 NOW = datetime(2026, 12, 31, 12, tzinfo=timezone.utc)
@@ -49,12 +50,44 @@ def test_published_track_record_is_reproduced(watch):
     wars = {c.label: c for c in watch.cases if c.kind == "war"}
     assert round(wars["June 2025 war"].preparation.index, 1) == 3.9
     assert round(wars["2026 war"].preparation.index, 1) == 2.6
-    assert all(c.general.index < 0.5 for c in wars.values())
+    assert all(wars[name].general.index < 0.5 for name in ("June 2025 war", "2026 war"))
+
+
+def test_the_third_war_is_shown_but_changes_no_scored_number(watch, series, ledger):
+    """S39 opened after scoring ended: the frozen counts must be the same without it."""
+    before = build_watch(series, [e for e in ledger if e.id != "S39"])
+    assert before.track == watch.track
+    assert (before.preparation_bar, before.general_bar) == (
+        watch.preparation_bar, watch.general_bar)
+    third = next(c for c in watch.cases if c.id == "S39")
+    assert third.kind == "war" and third.preparation.index < watch.preparation_bar
+    assert third.general.index < watch.general_bar
+    assert ("January 2027 war", "war, not scored") in [r[:2] for r in past_and_present(watch)]
+
+
+def test_during_a_war_the_watch_says_so(ledger):
+    """An open war has no end in the ledger, and its days never become a baseline."""
+    full = {d: r for d, r in load_series(HISTORY / "iran_daily.csv").items()
+            if d <= "2027-01-01"}
+    war = build_watch(full, ledger)
+    assert war.war is not None and war.war.id == "S39" and war.war.end == ONGOING
+    assert "opened on 1 January 2027" in bottom_line(war)
+    assert past_and_present(war)[-1][:2] == ("Now", "war under way")
+    assert not any(phrase in bottom_line(war).lower() for phrase in FORBIDDEN)
+
+
+def test_what_followed_each_alarm(ledger):
+    """The counts quoted in the README and docs/THIRD_WAR.md."""
+    full = load_series(HISTORY / "iran_daily.csv")
+    tables = wave_tables(full, ledger, build_watch(full, ledger))
+    assert "| Reports of preparation | 63 | 3 | 2 of 3" in tables["waves"][2]
+    assert [row.split("|")[2].strip() for row in tables["kinds"][2:]] == [
+        "3", "9", "5", "3", "43", "**63**"]
 
 
 def test_no_case_uses_coverage_from_after_it_began(watch, ledger):
     starts = {e.id: e.start for e in ledger}
-    assert len(watch.cases) == 14
+    assert len(watch.cases) == 15
     for case in watch.cases:
         assert case.preparation.stamp < starts[case.id]
 

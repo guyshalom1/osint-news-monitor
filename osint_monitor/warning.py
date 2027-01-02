@@ -55,11 +55,20 @@ def parse_time(text: str) -> datetime:
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
+ONGOING = datetime(2100, 1, 1, tzinfo=timezone.utc)     # "ongoing" in the ledger: no end yet
+
+
+def parse_end(row: Mapping[str, str]) -> datetime:
+    """When an event ended. An open war has no end, so none of its days enter a baseline."""
+    end = row["end_utc"].strip()
+    return ONGOING if end == "ongoing" else parse_time(end or row["start_utc"])
+
+
 def load_ledger(path: str | Path) -> list[LedgerEvent]:
     with Path(path).open(encoding="utf-8", newline="") as f:
         return [LedgerEvent(
             id=r["id"], type=r["type"], label=r["label"], start=parse_time(r["start_utc"]),
-            end=parse_time(r["end_utc"] or r["start_utc"]), onset=r["is_onset"] == "yes",
+            end=parse_end(r), onset=r["is_onset"] == "yes",
             scored=r["scored"], scale=r["scale"], context=r["warning_context"],
             sources=tuple(r[k] for k in ("source1_url", "source2_url") if r[k]),
         ) for r in csv.DictReader(f)]

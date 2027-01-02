@@ -1,4 +1,4 @@
-"""Charts for the strike watch: the two run-ups against today, and the record."""
+"""Charts for the strike watch: the run-up to each war against today, and the record."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .warning import LedgerEvent
 
 EPOCH = date(1970, 1, 1)
 WAR, CALLED_OFF, OTHER, NOW = "#c0392b", "#2a78d6", "#8a8980", "#1f1f1e"
-WAR_2 = "#e59a8f"
+RUN_UPS = ("#e59a8f", WAR, "#6a3d9a")
 
 
 def x(day: date) -> int:
@@ -28,18 +28,20 @@ def x(day: date) -> int:
 def draw_run_up(ax: Any, w: Watch, series: Mapping[str, DayCounts],
                 openers: Sequence[LedgerEvent]) -> None:
     """Preparation reports in the 30 days before each war, and in the last 30."""
-    for event, color in zip(openers, (WAR_2, WAR)):
+    for event, color in zip(openers, RUN_UPS):
         points = run_up(series, event.start)
         ax.plot([p[0] for p in points], [p[1] for p in points], color=color, linewidth=2.4)
         ax.annotate(event.label, points[-1], xytext=(6, 0), textcoords="offset points",
                      va="center", fontsize=9.5, color=color, fontweight="bold")
-    points = run_up(series, w.preparation.stamp)
-    ax.plot([p[0] for p in points], [p[1] for p in points], color=NOW, linewidth=2.4)
-    ax.annotate("Now", points[-1], xytext=(6, 0), textcoords="offset points", va="center",
-                 fontsize=9.5, color=NOW, fontweight="bold")
-    ax.set_xlim(-30, 7)
+    if not w.war:         # during a war there is no run-up to compare
+        points = run_up(series, w.preparation.stamp)
+        ax.plot([p[0] for p in points], [p[1] for p in points], color=NOW, linewidth=2.4)
+        ax.annotate("Now", points[-1], xytext=(6, 0), textcoords="offset points", va="center",
+                     fontsize=9.5, color=NOW, fontweight="bold")
+    ax.set_xlim(-30, 9)
     ax.set_ylim(bottom=0)
-    ax.set_xticks([-30, -20, -10, 0], ["30 days\nbefore", "20", "10", "day it\nbegan / today"])
+    ax.set_xticks([-30, -20, -10, 0], ["30 days\nbefore", "20", "10", "day it\nbegan"] if w.war else
+                  ["30 days\nbefore", "20", "10", "day it\nbegan / today"])
     ax.yaxis.set_major_locator(MultipleLocator(5))
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
     ax.grid(axis="y", color=GRID, linewidth=1)
@@ -83,7 +85,8 @@ def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequenc
             ax2.scatter([g for g, _ in group], [p for _, p in group], s=70, color=color,
                         edgecolor=SURFACE, linewidth=1.2, label=name, zorder=3)
     ax2.scatter([w.general.index], [w.preparation.index], marker="*", s=260, color=NOW,
-                edgecolor=SURFACE, linewidth=1.2, label=f"Now ({w.preparation.day})", zorder=4)
+                edgecolor=SURFACE, linewidth=1.2, zorder=4,
+                label=f"{'During the war' if w.war else 'Now'} ({w.preparation.day})")
     for case in w.cases:
         if case.kind == "war":
             ax2.annotate(case.label, (case.general.index, case.preparation.index),
@@ -92,7 +95,7 @@ def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequenc
     ax2.set_xlabel("General coverage score: volume, tone, talks  (higher = more alarmed)",
                    fontsize=9, color=MUTED)
     ax2.set_ylabel("Preparation reports  (higher = more)", fontsize=9, color=MUTED)
-    ax2.set_title("Before both wars: preparation reports up, general score near normal\n"
+    ax2.set_title("Preparation reports were up before the first two wars, not before the third\n"
                   "Dashed lines: alarm level, the top 10% of days", loc="left", fontsize=11,
                   color=INK)
     ax2.legend(loc="lower right", fontsize=8.5, frameon=True, facecolor=SURFACE, edgecolor=GRID)
@@ -109,7 +112,7 @@ def make_watch_chart(w: Watch, series: Mapping[str, DayCounts], openers: Sequenc
 
 
 def make_record_chart(w: Watch, openers: Sequence[LedgerEvent], path: Path) -> None:
-    """The preparation measure since 2018, with every alarm episode and both wars."""
+    """The preparation measure since 2018, with every alarm episode and the wars."""
     fig, ax = plt.subplots(figsize=(12, 3.9))
     fig.patch.set_facecolor(SURFACE)
     days = sorted(w.history)
@@ -130,10 +133,12 @@ def make_record_chart(w: Watch, openers: Sequence[LedgerEvent], path: Path) -> N
                    color=WAR if hit else CALLED_OFF, linewidth=0)
     for e in openers:
         ax.axvline(x(e.start.date()), color=WAR, linewidth=1.6)
-        ax.annotate(e.label, (x(e.start.date()), -2.9), xytext=(-5, 0), textcoords="offset points",
-                    ha="right", fontsize=9.5, color=WAR, fontweight="bold")
+        height = -2.9 if e.start.date() <= w.track.last else -2.2     # labels must not meet
+        ax.annotate(e.label, (x(e.start.date()), height), xytext=(-5, 0),
+                    textcoords="offset points", ha="right", fontsize=9.5, color=WAR,
+                    fontweight="bold")
     ax.axvspan(x(w.track.last), x(days[-1]) + 20, color="#efeee9", linewidth=0, zorder=0)
-    ax.annotate("not scored", (x(w.track.last) + 6, -3.1), fontsize=8.5, color=MUTED)
+    ax.annotate("not scored", (x(w.track.last) + 6, 5.5), fontsize=8.5, color=MUTED)
     ax.set_ylim(-3.4, 6.2)
     ax.set_xlim(x(days[0]), x(days[-1]) + 20)
     ax.xaxis_date()

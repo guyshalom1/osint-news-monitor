@@ -1,5 +1,12 @@
 # Is a third war with Iran being prepared?
 
+> **Outcome, added on 2 January 2027.** The war opened on 1 January at about 22:10 UTC, some 27 hours after this page was [published](https://github.com/guyshalom1/osint-news-monitor/commit/df555c6). The text below is unchanged.
+>
+> - **What held:** the forces were in place, a broad strike was openly being weighed, and no open source could show an order that had not been announced. Reports say the decision was made on the evening of 31 December.
+> - **What it did not do:** choose. It gave preparation and pressure almost equal weight, and it did not say war was coming.
+> - **The signposts:** US tankers were [reported moving](https://geopolitiki.com/military/us-refuelling-tankers-return-europe-middle-east-trump-weighs-iran-strikes) to the region from 29 December, already public when this was written and missed here. The UK withdrew its staff from Iran five hours before the strikes. Airspace closed only after the first explosions. There was no dated ultimatum and no round of talks.
+> - **The full record:** [THIRD_WAR.md](THIRD_WAR.md).
+
 **Assessment as of 31 December 2026, 18:00 UTC. Review: 7 January 2027, or the day any signpost below appears.**
 Guy Shalom. Drafted with AI assistance, reviewed and approved by the author. Open sources only. The tool supplied the coverage data and the sign matrix; the judgment is not computed.
 

@@ -1,5 +1,7 @@
 # Backtest protocol
 
+> **Note, 2 January 2027.** These rules were written when there had been two wars, and they stay as written. A third opened on 1 January 2027 at about 22:10 UTC. See [the last section](#the-third-war-added-on-2-january-2027).
+
 Fixed before any indicator value was computed. The first version is commit `757bd9f`; this version adds the changes that came out of a design review, also before computation. The backtest is **retrospective**: the author knew the history of 2018 to 2026 when choosing the components. Only the forward log (last section) is a true test.
 
 ## Question
@@ -109,3 +111,15 @@ For each theater: articles in which the country is an actor or a location; the s
 **What would count as failure:** hits in fewer than half of the openings outside Iran. Then the sign is a feature of how the two Iran wars began, not a general one, and the README says so.
 
 **Outcome:** 1 of 9 openings outside Iran in the 7-day window. The test failed. See [BACKTEST.md](BACKTEST.md).
+
+## The third war, added on 2 January 2027
+
+The United States and Israel opened a third war on **2027-01-01 at about 22:10 UTC** (S39 in the ledger). How it is handled:
+
+- **The scored results do not change.** Scoring ended on 30 August 2026, before this war, and the counts are still for nine onsets and two wars. Adding the new case after seeing it would mix a frozen test with a later one.
+- **It is shown next to them**, in every table and chart, marked "not scored".
+- **It is not an onset by the 14-day rule**, because low-level strikes were reported until 30 December. It is the opening of a broad war, which is the question of this project, so it is listed by name.
+- **It is the first case in the forward log.** The log's target, a multi-site strike acknowledged by the United States or Israel on a named date, was met on 1 January. The last reading before it was written at 19:56 UTC and was not alarmed.
+- **War days stay out of the baseline** until the war ends. In the ledger its end is "ongoing".
+
+Results: [THIRD_WAR.md](THIRD_WAR.md).

@@ -132,7 +132,9 @@ def peak_before(readings: Mapping[date, Reading], event: LedgerEvent) -> Reading
 
 LAST_SCORED = date(2026, 8, 29)     # later days cannot be labeled quiet: see the protocol
 DISPUTED = (date(2022, 2, 1), date(2022, 2, 14))     # S02, known only from later reports
-ROUND_OPENERS = ("S07", "S09")
+ROUND_OPENERS = ("S07", "S09")      # the two wars the frozen backtest is scored on
+LATER_WARS = ("S39",)               # opened after scoring ended: shown, never scored
+WARS = (*ROUND_OPENERS, *LATER_WARS)
 
 
 def scored_days(readings: Mapping[date, Reading], ledger: Sequence[LedgerEvent],

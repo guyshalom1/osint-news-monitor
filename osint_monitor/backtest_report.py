@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .aircraft import aircraft_table, make_aircraft_chart, score_aircraft
 from .backtest import (
-    ROUND_OPENERS,
+    WARS,
     alarms,
     arrays,
     auc,
@@ -30,6 +30,7 @@ from .warning import (
     readings,
 )
 from .watch_charts import make_record_chart, make_run_up_chart, make_watch_chart
+from .waves import wave_tables
 
 
 def score_row(name: str, series: dict[str, DayCounts], ledger: Sequence[LedgerEvent],
@@ -76,7 +77,7 @@ def backtest_report(history: Path, out: Path) -> str:
         score_row("**Preparation** (second hypothesis, exploratory)", series, ledger, SECOND),
     ]
     watch = build_watch(series, ledger)
-    openers = [e for e in onsets(ledger) if e.id in ROUND_OPENERS]
+    openers = [e for e in ledger if e.id in WARS]
     cases = ["| Case | What followed | Coverage through | Preparation share | Preparation | "
              "General |", "|---|---|---|---|---|---|"]
     cases += [f"| {label} | {what} | {day} | {share:.1f}% | {prep:+.1f} | {gen:+.1f} |"
@@ -96,4 +97,5 @@ def backtest_report(history: Path, out: Path) -> str:
     fill_blocks(out / "SOURCE_MAP.md", {
         **source_tables(source_map), "levels": level_table(history, scores),
         "aircraft": aircraft_table(aircraft)})
+    fill_blocks(out / "THIRD_WAR.md", wave_tables(series, ledger, watch))
     return "\n".join(table + [""] + cases)
