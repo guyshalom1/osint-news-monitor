@@ -69,7 +69,13 @@ def connect(db_path: str | Path) -> sqlite3.Connection:
     for (source,) in missing:
         conn.execute("UPDATE articles SET origin = ? WHERE source = ? AND origin IS NULL",
                      (guess_origin(source), source))
+    long = conn.execute("SELECT id, summary FROM articles WHERE length(summary) > ?",
+                        (SUMMARY_LIMIT,)).fetchall()
+    conn.executemany("UPDATE articles SET summary = ? WHERE id = ?",
+                     [(shorten(summary), key) for key, summary in long])
     conn.commit()
+    if long:   # rewrite the file, or the removed text stays in its free pages
+        conn.execute("VACUUM")
     return conn
 
 
@@ -77,6 +83,18 @@ def connect(db_path: str | Path) -> sqlite3.Connection:
 # make "Iran" and "\u200bIran" two different strings.
 # The joiners U+200C and U+200D are kept: Persian spelling needs them.
 INVISIBLE = re.compile("[\u200b\u2060\ufeff]")
+
+
+# The database is public. Some feeds carry long extracts of the article, and
+# republishing those would go beyond what a headline index needs.
+SUMMARY_LIMIT = 300
+
+
+def shorten(text: str, limit: int = SUMMARY_LIMIT) -> str:
+    """Cut text at a word boundary, at most `limit` characters."""
+    if len(text) <= limit:
+        return text
+    return text[:limit + 1].rsplit(" ", 1)[0][:limit]
 
 
 def clean_text(text: str | None) -> str:
@@ -106,7 +124,7 @@ def normalize(entry: Mapping[str, Any], source: str, now: datetime | None = None
         "id": hashlib.sha256(key.encode("utf-8")).hexdigest()[:16],
         "source": source,
         "title": title,
-        "summary": clean_text(entry.get("summary", "")),
+        "summary": shorten(clean_text(entry.get("summary", ""))),
         "link": link,
         "published": parse_date(entry),   # type: ignore[typeddict-item]  # None: undated item
         "collected": now.isoformat(),

@@ -282,6 +282,16 @@ Each came out of a result here and can be tested in the same way: rules first, t
 
 Smaller improvements: a second person labeling the samples, and story grouping by meaning instead of shared headline words.
 
+## Use and limits
+
+- **Independent student research.** It represents no institution, employer or government, and no outlet or data provider listed here endorses it.
+- **Not a forecast, a warning service or advice.** Every automatic measure missed the January 2027 war. Do not use it for safety, travel, financial or operational decisions. For safety, follow the official authorities where you are.
+- **Open sources only.** Public data, no accounts bypassed, no confidential information.
+- **Event descriptions follow the linked reports.** Attribution is recorded with a confidence level and is not a finding by this project.
+- **Forks are not this project.** Say what you changed, and do not present your results as mine.
+
+Full text: [DISCLAIMER.md](DISCLAIMER.md). To report an error or ask for material to be removed, [open an issue](https://github.com/guyshalom1/osint-news-monitor/issues).
+
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT License](LICENSE), which comes without warranty or liability. Third-party data and headlines are not covered by it: see [DATA.md](DATA.md) for the source and terms of each series.

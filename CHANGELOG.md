@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Disclaimer and data terms**: [DISCLAIMER.md](DISCLAIMER.md), [DATA.md](DATA.md), and a line in the brief and the report.
+- **Shorter stored summaries**: feed summaries are cut to 300 characters, in new and existing rows, because the database is public and some feeds carry long extracts. Keyword matching loses about 0.6% of matching articles; the backtest does not use them.
+- **Forks identify themselves**: the User-Agent links to the repository that runs the tool.
 - **January 2027 war**: the measures read under unchanged rules. None rang. [docs/THIRD_WAR.md](docs/THIRD_WAR.md).
 - **Three wars everywhere**: the event ledger, sign matrix, charts, tables, live report and brief now include the war that opened on 1 January 2027. It is shown, not scored: the frozen backtest counts are unchanged. While a war is under way the report says so instead of comparing today with a run-up, and war days stay out of the baseline.
 - **What followed each alarm**: 63 waves of preparation reports since 2018 compared with the ledger (`waves.py`), and a 30-day version of the test. Exploratory.
