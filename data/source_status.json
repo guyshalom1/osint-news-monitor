@@ -1,0 +1,134 @@
+{
+  "checked": "2027-01-02T14:02+00:00",
+  "sources": {
+    "Haaretz": {
+      "fetched": 100,
+      "new": 1,
+      "newest": "2027-01-02"
+    },
+    "Jerusalem Post": {
+      "fetched": 26,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Israel Hayom": {
+      "fetched": 10,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Israel National News": {
+      "fetched": 10,
+      "new": 0,
+      "newest": "2027-01-01"
+    },
+    "JNS": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Ynetnews": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2026-12-29"
+    },
+    "Globes": {
+      "fetched": 10,
+      "new": 0,
+      "newest": "2026-12-31"
+    },
+    "New York Times": {
+      "fetched": 62,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "NPR": {
+      "fetched": 10,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Fox News": {
+      "fetched": 25,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "CBS News": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "ABC News": {
+      "fetched": 25,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "IRNA": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Mehr News": {
+      "error": "disallowed by robots.txt"
+    },
+    "Tehran Times": {
+      "error": "disallowed by robots.txt"
+    },
+    "BBC Middle East": {
+      "fetched": 34,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Al Jazeera": {
+      "fetched": 25,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "The Guardian World": {
+      "fetched": 45,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "UN News": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2027-01-01"
+    },
+    "Ynet": {
+      "fetched": 30,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Ynet flashes": {
+      "fetched": 30,
+      "new": 2,
+      "newest": "2027-01-02"
+    },
+    "Maariv": {
+      "fetched": 20,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "Maariv flashes": {
+      "fetched": 20,
+      "new": 0,
+      "newest": "2027-01-02"
+    },
+    "BBC Arabic": {
+      "fetched": 24,
+      "new": 1,
+      "newest": "2027-01-02"
+    },
+    "Al Jazeera Arabic": {
+      "fetched": 25,
+      "new": 3,
+      "newest": "2027-01-02"
+    },
+    "France 24 Arabic": {
+      "error": "HTTP 403 Forbidden"
+    },
+    "BBC Persian": {
+      "fetched": 29,
+      "new": 1,
+      "newest": "2027-01-02"
+    }
+  }
+}
