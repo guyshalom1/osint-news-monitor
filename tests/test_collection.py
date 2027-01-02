@@ -168,3 +168,20 @@ def test_prune_removes_only_old_articles():
 
 def test_clean_text_removes_zero_width_characters():
     assert collector.clean_text("The ⁠US struck ​Iran") == "The US struck Iran"
+
+
+def test_long_summaries_are_cut_on_the_way_in_and_in_an_existing_file(tmp_path):
+    text = "word " * 400
+    fresh = collector.normalize({"title": "T", "link": "x", "summary": text}, "A", NOW)
+    assert 290 < len(fresh["summary"]) <= collector.SUMMARY_LIMIT
+    assert fresh["summary"].endswith("word")
+    assert len(collector.shorten("x" * 900)) == collector.SUMMARY_LIMIT
+
+    path = tmp_path / "old.db"
+    conn = connect(path)
+    save(conn, [{**fresh, "summary": text + "secretending"}])
+    conn.close()
+    conn = connect(path)
+    assert conn.execute("SELECT max(length(summary)) FROM articles").fetchone()[0] <= 300
+    conn.close()
+    assert b"secretending" not in path.read_bytes()

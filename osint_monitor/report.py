@@ -395,6 +395,9 @@ def make_report(result: AnalysisResult, out_dir: str | Path,
         + (f" ({result['reprints_removed']} reprints removed)."
            if result["reprints_removed"] else "."),
         "",
+        "*Independent student research. Not a forecast, a warning service or advice, "
+        "and not a basis for safety decisions.*",
+        "",
     ]
 
     lines += extra

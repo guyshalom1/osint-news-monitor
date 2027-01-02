@@ -13,6 +13,7 @@ Standard library only. Three rules:
 from __future__ import annotations
 
 import logging
+import os
 import random
 import time
 import urllib.error
@@ -27,7 +28,10 @@ from . import __version__
 
 log = logging.getLogger(__name__)
 
-PROJECT_URL = "https://github.com/guyshalom1/osint-news-monitor"
+# GitHub Actions sets GITHUB_REPOSITORY, so a fork identifies itself and its
+# requests are not attributed to this project.
+REPOSITORY = os.environ.get("GITHUB_REPOSITORY") or "guyshalom1/osint-news-monitor"
+PROJECT_URL = f"https://github.com/{REPOSITORY}"
 USER_AGENT = f"osint-news-monitor/{__version__} (+{PROJECT_URL})"
 ACCEPT = "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5"
 
